@@ -12,7 +12,7 @@ ordinary light, with one colour at a time. Garland adds what the Hue app has:
   each with its own speed and, where the effect supports it, your own colour;
 - **slow drift**: your colours slide along the string, from a step every 12 seconds to one every 5 minutes;
 - **saved palettes** that you can name, edit and delete;
-- **a card** with a colour wheel, palettes and effect tiles, in English and Dutch.
+- **a card** with on/off, brightness, a colour wheel, gradient style, palettes and effect tiles, in English and Dutch.
 
 Garland talks to the lamp directly over Zigbee, through ZHA. There's no bridge and no cloud.
 
@@ -76,6 +76,11 @@ Options:
 |---|---|---|
 | `mode` | `all` | `all` (colours and effects), `colors` or `effects` |
 | `images` | built-in pictures | your own effect pictures, e.g. `images: {candle: /local/candle.jpg}` |
+| `header` | `true` | `false` hides the bar with on/off, brightness and "Surprise me" |
+
+The bar at the top has an on/off button, a brightness slider that shows your colours, and a "Surprise me" button.
+Under the colour strip you pick how the colours spread: linear, scattered or mirrored. While a lamp effect runs, the
+colour section is dimmed with a Stop button, so you can't end the effect by accident.
 
 On a wide card, colours and effects sit side by side. On a narrow card or a phone, a switch at the top moves between
 them. The card follows your Home Assistant language: Dutch for Dutch, English for everything else.
@@ -140,7 +145,8 @@ actions:
 
 - **Lamp effects** run inside the lamp, from a single command. While one runs, colour changes are remembered and shown
   once the effect stops.
-- **Changing colours** in the card or with `garland.set_colors` stops a lamp effect, just like the Hue app.
+- **Changing colours** with `garland.set_colors` stops a lamp effect, just like the Hue app. The card locks its colours
+  while an effect runs and asks you to stop it first.
 - **Slow drift** runs in Home Assistant: 0% is one step every 5 minutes, 100% one step every 12 seconds. Each step fades
   over at most 25.6 seconds and then holds. It stops when the light goes off and starts again when it comes back on.
 - **Speed** 0–100% is spread over the middle of the lamp's own speed range (10–90%). The very slowest settings misbehaved

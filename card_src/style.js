@@ -139,4 +139,33 @@ const STYLE = `
 
   @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  /* header: power, brightness (over your colours), surprise */
+  .hdr { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; }
+  .pwr, .shuf { flex: none; width: 44px; height: 44px; border-radius: 50%; border: none; cursor: pointer; display: grid; place-items: center; background: var(--fv-tile); color: var(--secondary-text-color); transition: background .15s, color .15s, box-shadow .15s; }
+  .pwr.on { background: var(--primary-color); color: var(--text-primary-color, #fff); box-shadow: 0 0 12px color-mix(in srgb, var(--primary-color) 45%, transparent); }
+  .pwr ha-icon, .shuf ha-icon { --mdc-icon-size: 22px; }
+  .pwr:active, .shuf:active { transform: scale(0.94); }
+  .bri { position: relative; flex: 1; min-width: 0; height: 44px; border-radius: 22px; overflow: hidden; background: var(--fv-tile); }
+  .bri .grad { position: absolute; inset: 0; opacity: .6; transition: opacity .2s; }
+  .bri.off .grad { opacity: .15; }
+  .bri .fill { position: absolute; inset: 0 auto 0 0; width: var(--b, 0%); background: rgba(255,255,255,0.22); box-shadow: inset -2px 0 0 rgba(255,255,255,0.75); transition: width .1s; }
+  .bri.off .fill { display: none; }
+  .bri input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: none; }
+  .bri .bl { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events: none; font-variant-numeric: tabular-nums; }
+  .bri .bl ha-icon { --mdc-icon-size: 18px; }
+  /* linear / scattered / mirrored */
+  .styles { display: flex; gap: 4px; padding: 4px; margin: 14px 2px 0; border-radius: 18px; background: var(--fv-tile); }
+  .styles button { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; border: none; background: none; cursor: pointer; padding: 7px 6px; border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--secondary-text-color); transition: background .15s, color .15s; }
+  .styles button.on { background: var(--ha-card-background, var(--card-background-color)); color: var(--primary-text-color); box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+  .styles ha-icon { --mdc-icon-size: 16px; flex: none; }
+  .styles span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* while a lamp effect runs, your own colours wait */
+  .lockbar { display: flex; align-items: center; gap: 10px; margin: 0 2px 14px; padding: 10px 10px 10px 14px; border-radius: 16px; background: var(--fv-tile-hi); font-size: 13px; line-height: 1.3; }
+  .lockbar[hidden] { display: none; }
+  .lockbar > ha-icon { --mdc-icon-size: 20px; color: var(--primary-color); flex: none; }
+  .lockbar span { flex: 1; }
+  .lockbar .stop { margin-left: 0; }
+  .edit { transition: opacity .2s, filter .2s; }
+  .edit.locked { opacity: .35; filter: saturate(.4); pointer-events: none; }
 `;

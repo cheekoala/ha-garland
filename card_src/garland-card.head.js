@@ -5,6 +5,7 @@
  *   entity: light.my_string_light      # the light, or any Garland entity of it
  *   mode: all | colors | effects        # optional, default all
  *   images: { candle: /local/candle.jpg } # optional, your own effect pictures
+ *   header: false                       # optional, hide the power / brightness bar
  *
  * Reads the Garland entities on the light's device and calls the garland.* actions.
  * No build step, no dependencies.
@@ -16,7 +17,7 @@ const TEXT = {
     colours: "Colours", effects: "Effects", palettes: "Palettes", edit: "Edit", done: "Done", add: "New",
     saveInto: (n) => `Save into ‘${n}’`, speed: "Speed", colour: "Colour", standard: "Default", own: "Own colour",
     stop: "Stop", segment: (i) => `Segment ${i}`, pickSegment: (i) => `Pick segment ${i}`, wheel: "Colour wheel",
-    effectColour: "Colour of the effect", running: (fx) => `${fx} is on · changing a colour stops it`,
+    effectColour: "Colour of the effect",
     saveNew: "Save current colours as a new palette", paletteTitle: (n) => `Palette ‘${n}’`, placeholder: "Name of your palette",
     save: "Save", cancel: "Cancel", saveName: "Save name", putColours: "Put current colours in", del: "Delete",
     sure: "Sure? Tap again", close: "Close", saved: (n) => `‘${n}’ saved`, renamed: "Name changed",
@@ -25,12 +26,15 @@ const TEXT = {
     sec: "sec", min: "min", hours: "hours", startFx: (n) => `Start ${n}`, stopFx: (n) => `Stop ${n}`,
     notFound: (e) => `No Garland found for ${e}. Add the Garland integration for this light first.`,
     saveCurrent: "Save current colours as a palette",
+    power: "On / off", brightness: "Brightness", surprise: "Surprise me",
+    styles: { linear: "Linear", scattered: "Scattered", mirrored: "Mirrored" },
+    locked: (fx) => `${fx} is on. Your own colours come back when you stop it.`,
   },
   nl: {
     colours: "Kleuren", effects: "Effecten", palettes: "Paletten", edit: "Bewerken", done: "Klaar", add: "Nieuw",
     saveInto: (n) => `Opslaan in ‘${n}’`, speed: "Snelheid", colour: "Kleur", standard: "Standaard", own: "Eigen kleur",
     stop: "Stop", segment: (i) => `Segment ${i}`, pickSegment: (i) => `Segment ${i} kiezen`, wheel: "Kleurcirkel",
-    effectColour: "Kleur van het effect", running: (fx) => `${fx} staat aan · een kleur aanpassen zet het uit`,
+    effectColour: "Kleur van het effect",
     saveNew: "Huidige kleuren opslaan als nieuw palet", paletteTitle: (n) => `Palet ‘${n}’`, placeholder: "Naam van je palet",
     save: "Opslaan", cancel: "Annuleren", saveName: "Naam opslaan", putColours: "Huidige kleuren erin", del: "Verwijderen",
     sure: "Zeker? Tik nog eens", close: "Sluiten", saved: (n) => `‘${n}’ opgeslagen`, renamed: "Naam aangepast",
@@ -39,6 +43,9 @@ const TEXT = {
     sec: "sec", min: "min", hours: "uur", startFx: (n) => `${n} starten`, stopFx: (n) => `${n} stoppen`,
     notFound: (e) => `Geen Garland gevonden voor ${e}. Voeg eerst de Garland-integratie toe voor deze lamp.`,
     saveCurrent: "Huidige kleuren opslaan als palet",
+    power: "Aan / uit", brightness: "Helderheid", surprise: "Verras me",
+    styles: { linear: "Verloop", scattered: "Verspreid", mirrored: "Gespiegeld" },
+    locked: (fx) => `${fx} staat aan. Je eigen kleuren komen terug als je stopt.`,
   },
 };
 
@@ -60,6 +67,7 @@ const EFFECT_ORDER = ["slow_rotate", "candle", "fireplace", "sparkle", "glisten"
 const LAMP_FX = EFFECT_ORDER.filter((k) => k !== "slow_rotate");
 const DEFAULT_COLOURS = [[0, 100], [40, 100], [120, 100], [220, 100], [280, 100]];
 const COUNT = 5;
+const STYLES = [["linear", "mdi:gradient-horizontal"], ["scattered", "mdi:dots-horizontal"], ["mirrored", "mdi:flip-horizontal"]];
 const MODES = { all: "all", alles: "all", colors: "colors", colours: "colors", kleuren: "colors", effects: "effects", effecten: "effects", effect: "effects" };
 
 // ---------------------------------------------------------------- helpers
