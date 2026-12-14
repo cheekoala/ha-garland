@@ -264,9 +264,10 @@ const STYLE = `
   .pwr ha-icon, .shuf ha-icon { --mdc-icon-size: 22px; }
   .pwr:active, .shuf:active { transform: scale(0.94); }
   .bri { position: relative; flex: 1; min-width: 0; height: 44px; border-radius: 22px; overflow: hidden; background: var(--fv-tile); }
-  .bri .grad { position: absolute; inset: 0; opacity: .6; transition: opacity .2s; }
+  .bri .grad { position: absolute; inset: 0; opacity: .95; transition: opacity .2s; }
   .bri.off .grad { opacity: .15; }
-  .bri .fill { position: absolute; inset: 0 auto 0 0; width: var(--b, 0%); background: rgba(255,255,255,0.22); box-shadow: inset -2px 0 0 rgba(255,255,255,0.75); transition: width .1s; }
+  /* the part above the current brightness sits in the dark */
+  .bri .fill { position: absolute; inset: 0 0 0 var(--b, 0%); background: rgba(0,0,0,0.78); box-shadow: inset 2px 0 0 rgba(255,255,255,0.9), inset 10px 0 12px -6px rgba(0,0,0,0.5); transition: left .1s; }
   .bri.off .fill { display: none; }
   .bri input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: none; }
   .bri .bl { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events: none; font-variant-numeric: tabular-nums; }
