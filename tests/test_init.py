@@ -209,20 +209,35 @@ async def test_unknown_target(hass: HomeAssistant, light, zha_calls) -> None:
 
 
 async def test_card_is_served(hass: HomeAssistant, hass_client) -> None:
-    """The card and its pictures are served under /garland, and added to the frontend with a version."""
-    from unittest.mock import patch
-
+    """The card and its pictures are served under /garland, and added to the dashboard resources once."""
+    from homeassistant.components.lovelace.const import LOVELACE_DATA
     from homeassistant.setup import async_setup_component
 
-    from custom_components.garland import _register_card
+    from custom_components.garland import _register_card, async_remove_entry
 
     assert await async_setup_component(hass, "http", {})
-    with patch("homeassistant.components.frontend.add_extra_js_url") as add:
-        await _register_card(hass)
-    url = add.call_args[0][1]
-    assert url.startswith("/garland/garland-card.js?v=")
+    assert await async_setup_component(hass, "lovelace", {})
+    resources = hass.data[LOVELACE_DATA].resources
+    await resources.async_load()
+    resources.loaded = True
+    # someone already added it by hand, without a version
+    await resources.async_create_item({"res_type": "module", "url": "/garland/garland-card.js"})
+    await resources.async_create_item({"res_type": "module", "url": "/local/other-card.js"})
+
+    await _register_card(hass)
+    await _register_card(hass)  # a second start doesn't add another one
+    ours = [i for i in resources.async_items() if i["url"].startswith("/garland/")]
+    assert len(ours) == 1 and ours[0]["url"].startswith("/garland/garland-card.js?v=") and ours[0]["type"] == "module"
+    assert any(i["url"] == "/local/other-card.js" for i in resources.async_items())
+
     client = await hass_client()
     resp = await client.get("/garland/garland-card.js")
     assert resp.status == 200 and "customElements.define(\"garland-card\"" in await resp.text()
     for key in ["slow_rotate", "candle", "fireplace", "sparkle", "glisten", "opal", "prism", "underwater", "cosmos", "sunbeam", "enchant"]:
         assert (await client.get(f"/garland/images/{key}.jpg")).status == 200
+
+    # removing the last Garland takes the resource away again, and leaves the others alone
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="x", data={"light": "x"})
+    entry.add_to_hass(hass)
+    await async_remove_entry(hass, entry)
+    assert [i["url"] for i in resources.async_items()] == ["/local/other-card.js"]

@@ -13,6 +13,9 @@ from homeassistant.core import Event, HomeAssistant, ServiceCall, ServiceRespons
 from homeassistant.exceptions import ConfigEntryNotReady, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.lovelace.const import LOVELACE_DATA
 from homeassistant.loader import async_get_integration
 
 from .colors import colour_list, optional_colour
@@ -68,20 +71,63 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await palettes.async_load()
     hass.data[DOMAIN] = palettes
     _register_services(hass, palettes)
-    if "frontend" in hass.config.components and "http" in hass.config.components:
+    if "http" in hass.config.components and "lovelace" in hass.config.components:
         await _register_card(hass)
     return True
 
 
 async def _register_card(hass: HomeAssistant) -> None:
-    from homeassistant.components.frontend import add_extra_js_url
-    from homeassistant.components.http import StaticPathConfig
-
+    """Serve the card and its pictures, and make sure dashboards load it."""
     integration = await async_get_integration(hass, DOMAIN)
     path = Path(__file__).parent / "frontend"
     await hass.http.async_register_static_paths([StaticPathConfig(FRONTEND_URL, str(path), True)])
     # the version in the URL makes browsers fetch the new card after an update
-    add_extra_js_url(hass, f"{FRONTEND_URL}/{CARD_FILE}?v={integration.version}")
+    url = f"{FRONTEND_URL}/{CARD_FILE}?v={integration.version}"
+    if not await _async_ensure_resource(hass, url):
+        # dashboards in YAML mode: resources can't be managed, use the frontend's extra modules
+        add_extra_js_url(hass, url)
+
+
+def _resources(hass: HomeAssistant) -> Any:
+    """Lovelace's resource collection when it is stored in the UI, else None (YAML mode)."""
+    lovelace = hass.data.get(LOVELACE_DATA)
+    resources = getattr(lovelace, "resources", None)
+    return resources if resources is not None and hasattr(resources, "async_create_item") else None
+
+
+async def _async_ensure_resource(hass: HomeAssistant, url: str) -> bool:
+    """One dashboard resource for the card, with the current version; True if managed this way."""
+    resources = _resources(hass)
+    if resources is None:
+        return False
+    if not resources.loaded:
+        await resources.async_load()
+        resources.loaded = True
+    base = url.split("?")[0]
+    for item in resources.async_items():
+        if str(item.get("url", "")).split("?")[0] == base:
+            if item.get("url") != url or item.get("type") != "module":
+                await resources.async_update_item(item["id"], {"res_type": "module", "url": url})
+            return True
+    await resources.async_create_item({"res_type": "module", "url": url})
+    _LOGGER.info("Added %s to your dashboard resources", url)
+    return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: GarlandConfigEntry) -> None:
+    """When the last Garland is removed, take the card's dashboard resource away too."""
+    if any(e.entry_id != entry.entry_id for e in hass.config_entries.async_entries(DOMAIN)):
+        return
+    resources = _resources(hass)
+    if resources is None:
+        return
+    if not resources.loaded:
+        await resources.async_load()
+        resources.loaded = True
+    base = f"{FRONTEND_URL}/{CARD_FILE}"
+    for item in list(resources.async_items()):
+        if str(item.get("url", "")).split("?")[0] == base:
+            await resources.async_delete_item(item["id"])
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: GarlandConfigEntry) -> bool:

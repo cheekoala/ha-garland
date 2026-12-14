@@ -62,7 +62,8 @@ whenever the light is switched on, it sends it again.
 
 ## The card
 
-The card is registered automatically. Add it to a dashboard with:
+Garland adds the card to your dashboard resources by itself, and keeps its version up to date after an update. If your
+dashboards are in YAML mode, it loads the card another way. Add it to a dashboard with:
 
 ```yaml
 type: custom:garland-card

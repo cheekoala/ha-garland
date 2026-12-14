@@ -4,6 +4,7 @@
   "after_dependencies": [
     "frontend",
     "http",
+    "lovelace",
     "zha"
   ],
   "categories": [
@@ -18,5 +19,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/cheekoala/ha-garland/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

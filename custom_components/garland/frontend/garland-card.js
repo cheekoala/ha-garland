@@ -9,7 +9,7 @@
  * Reads the Garland entities on the light's device and calls the garland.* actions.
  * No build step, no dependencies.
  */
-const GARLAND_CARD_VERSION = "0.1.0";
+const GARLAND_CARD_VERSION = "0.1.1";
 
 const TEXT = {
   en: {
