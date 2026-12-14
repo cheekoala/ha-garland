@@ -125,13 +125,17 @@ class GarlandCard extends HTMLElement {
     const shuf = el("button", "shuf"); shuf.title = t.surprise; shuf.setAttribute("aria-label", t.surprise); shuf.append(icon("mdi:shuffle-variant"));
     shuf.addEventListener("click", () => { buzz(); this._call("surprise", {}).then(() => this._wake()).catch(() => {}); });
     this._shuf = shuf;
-    hdr.append(this._pwr, this._bri, shuf);
+    // a soft glow under the lit part of the bar
+    this._briWrap = el("div", "briwrap"); this._briGlow = el("div", "bglow");
+    this._briWrap.append(this._briGlow, this._bri);
+    hdr.append(this._pwr, this._briWrap, shuf);
     card.append(hdr);
   }
 
   _showBri(pct, on) {
     this._bri.classList.toggle("off", !on);
-    this._bri.style.setProperty("--b", `${pct}%`);
+    this._briWrap.classList.toggle("off", !on);
+    this._briWrap.style.setProperty("--b", `${pct}%`);
     this._briLbl.lastChild.textContent = on ? `${Math.round(pct)}%` : this._t.off;
   }
 
@@ -174,7 +178,7 @@ class GarlandCard extends HTMLElement {
       this._pwr.disabled = !avail; this._shuf.disabled = !avail;
       this._pwr.classList.toggle("on", on);
       this._pwr.setAttribute("aria-pressed", String(on));
-      this._briGrad.style.background = `linear-gradient(90deg, ${cols.map((c) => css(c)).join(", ")})`;
+      this._briGrad.style.background = this._briGlow.style.background = `linear-gradient(90deg, ${cols.map((c) => css(c)).join(", ")})`;
       this._briIn.disabled = !avail;
       if (!this._briSliding) { this._briIn.value = pct; this._showBri(pct, on); }
     }
@@ -652,15 +656,17 @@ class GarlandCard extends HTMLElement {
     const k = JSON.stringify([serialize(cols), on, this._lastPct]);
     if (k === this._glowKey) return;
     this._glowKey = k;
-    // the glow is 140% of the wheel, so a pin at p% sits at (20 + p * 1) / 1.4 %
+    // the glow is 170% of the wheel, so a pin at p% sits at (35 + p) / 1.7 %; big soft blobs that blend into each other
     const blobs = cols.map((c) => {
-      const a = c[0] * Math.PI / 180, r = Math.max(0.35, c[1] / 100) * 50;
-      const x = (20 + 50 + r * Math.cos(a)) / 1.4, y = (20 + 50 + r * Math.sin(a)) / 1.4;
-      return `radial-gradient(circle at ${x.toFixed(1)}% ${y.toFixed(1)}%, ${css(c, 1)} 0%, ${css(c, 0.55)} 14%, ${css(c, 0)} 40%)`;
+      const a = c[0] * Math.PI / 180, r = Math.max(0.35, c[1] / 100) * 42;
+      const x = (35 + 50 + r * Math.cos(a)) / 1.7, y = (35 + 50 + r * Math.sin(a)) / 1.7;
+      return `radial-gradient(circle at ${x.toFixed(1)}% ${y.toFixed(1)}%, ${css(c, 0.55)} 0%, ${css(c, 0.3)} 22%, ${css(c, 0)} 52%)`;
     });
-    this._glow.style.background = blobs.join(", ");
+    // and a ring of all colours mixed together underneath, so no single colour dominates
+    const ring = `conic-gradient(from 90deg, ${cols.map((c) => css(c, 0.28)).join(", ")}, ${css(cols[0], 0.28)})`;
+    this._glow.style.background = blobs.join(", ") + ", " + ring;
     const pct = this._lastPct || DEFAULT_BRIGHTNESS;
-    this._glow.style.opacity = on ? (0.6 + 0.4 * pct / 100).toFixed(2) : "0.12";
+    this._glow.style.opacity = on ? (0.55 + 0.3 * pct / 100).toFixed(2) : "0.1";
   }
 
   _drawTint() {

@@ -38,10 +38,11 @@ const STYLE = `
   .wheelbox { position: relative; width: min(100%, 300px); margin: 34px auto 8px; }
   .wheelbox .wheel { margin: 0; width: 100%; z-index: 1; }
   .glow {
-    position: absolute; inset: -20%; border-radius: 50%; pointer-events: none; z-index: 0;
-    filter: blur(22px) saturate(1.4); transition: opacity .8s ease; animation: breathe 8s ease-in-out infinite;
+    position: absolute; inset: -35%; border-radius: 50%; pointer-events: none; z-index: 0;
+    filter: blur(40px) saturate(1.15); transition: opacity .8s ease; animation: breathe 10s ease-in-out infinite;
+    -webkit-mask-image: radial-gradient(circle closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(circle closest-side, #000 55%, transparent 100%);
   }
-  @keyframes breathe { 0%, 100% { transform: scale(0.97); } 50% { transform: scale(1.04); } }
+  @keyframes breathe { 0%, 100% { transform: scale(0.98); } 50% { transform: scale(1.02); } }
   .wheel {
     position: relative; width: min(100%, 300px); aspect-ratio: 1; margin: 34px auto 8px; border-radius: 50%;
     background:
@@ -158,11 +159,19 @@ const STYLE = `
   .pwr.on { background: var(--primary-color); color: var(--text-primary-color, #fff); box-shadow: 0 0 12px color-mix(in srgb, var(--primary-color) 45%, transparent); }
   .pwr ha-icon, .shuf ha-icon { --mdc-icon-size: 22px; }
   .pwr:active, .shuf:active { transform: scale(0.94); }
+  .briwrap { position: relative; flex: 1; min-width: 0; display: flex; }
+  .bglow {
+    position: absolute; inset: -6px -4px; border-radius: 26px; pointer-events: none; opacity: .32; filter: blur(12px);
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--b, 0%) - 3%), transparent calc(var(--b, 0%) + 2%));
+    mask-image: linear-gradient(90deg, #000 calc(var(--b, 0%) - 3%), transparent calc(var(--b, 0%) + 2%));
+    transition: opacity .4s;
+  }
+  .briwrap.off .bglow { opacity: 0; }
   .bri { position: relative; flex: 1; min-width: 0; height: 44px; border-radius: 22px; overflow: hidden; background: var(--fv-tile); }
   .bri .grad { position: absolute; inset: 0; opacity: .95; transition: opacity .2s; }
   .bri.off .grad { opacity: .15; }
   /* the part above the current brightness sits in the dark */
-  .bri .fill { position: absolute; inset: 0 0 0 var(--b, 0%); background: rgba(0,0,0,0.78); box-shadow: inset 2px 0 0 rgba(255,255,255,0.9), inset 10px 0 12px -6px rgba(0,0,0,0.5); transition: left .1s; }
+  .bri .fill { position: absolute; inset: 0 0 0 var(--b, 0%); background: rgba(0,0,0,0.68); box-shadow: inset 2px 0 0 rgba(255,255,255,0.9), inset 10px 0 12px -6px rgba(0,0,0,0.45); transition: left .1s; }
   .bri.off .fill { display: none; }
   .bri input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: none; }
   .bri .bl { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events: none; font-variant-numeric: tabular-nums; }

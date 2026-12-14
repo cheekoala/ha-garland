@@ -143,10 +143,11 @@ const STYLE = `
   .wheelbox { position: relative; width: min(100%, 300px); margin: 34px auto 8px; }
   .wheelbox .wheel { margin: 0; width: 100%; z-index: 1; }
   .glow {
-    position: absolute; inset: -20%; border-radius: 50%; pointer-events: none; z-index: 0;
-    filter: blur(22px) saturate(1.4); transition: opacity .8s ease; animation: breathe 8s ease-in-out infinite;
+    position: absolute; inset: -35%; border-radius: 50%; pointer-events: none; z-index: 0;
+    filter: blur(40px) saturate(1.15); transition: opacity .8s ease; animation: breathe 10s ease-in-out infinite;
+    -webkit-mask-image: radial-gradient(circle closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(circle closest-side, #000 55%, transparent 100%);
   }
-  @keyframes breathe { 0%, 100% { transform: scale(0.97); } 50% { transform: scale(1.04); } }
+  @keyframes breathe { 0%, 100% { transform: scale(0.98); } 50% { transform: scale(1.02); } }
   .wheel {
     position: relative; width: min(100%, 300px); aspect-ratio: 1; margin: 34px auto 8px; border-radius: 50%;
     background:
@@ -263,11 +264,19 @@ const STYLE = `
   .pwr.on { background: var(--primary-color); color: var(--text-primary-color, #fff); box-shadow: 0 0 12px color-mix(in srgb, var(--primary-color) 45%, transparent); }
   .pwr ha-icon, .shuf ha-icon { --mdc-icon-size: 22px; }
   .pwr:active, .shuf:active { transform: scale(0.94); }
+  .briwrap { position: relative; flex: 1; min-width: 0; display: flex; }
+  .bglow {
+    position: absolute; inset: -6px -4px; border-radius: 26px; pointer-events: none; opacity: .32; filter: blur(12px);
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--b, 0%) - 3%), transparent calc(var(--b, 0%) + 2%));
+    mask-image: linear-gradient(90deg, #000 calc(var(--b, 0%) - 3%), transparent calc(var(--b, 0%) + 2%));
+    transition: opacity .4s;
+  }
+  .briwrap.off .bglow { opacity: 0; }
   .bri { position: relative; flex: 1; min-width: 0; height: 44px; border-radius: 22px; overflow: hidden; background: var(--fv-tile); }
   .bri .grad { position: absolute; inset: 0; opacity: .95; transition: opacity .2s; }
   .bri.off .grad { opacity: .15; }
   /* the part above the current brightness sits in the dark */
-  .bri .fill { position: absolute; inset: 0 0 0 var(--b, 0%); background: rgba(0,0,0,0.78); box-shadow: inset 2px 0 0 rgba(255,255,255,0.9), inset 10px 0 12px -6px rgba(0,0,0,0.5); transition: left .1s; }
+  .bri .fill { position: absolute; inset: 0 0 0 var(--b, 0%); background: rgba(0,0,0,0.68); box-shadow: inset 2px 0 0 rgba(255,255,255,0.9), inset 10px 0 12px -6px rgba(0,0,0,0.45); transition: left .1s; }
   .bri.off .fill { display: none; }
   .bri input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: none; }
   .bri .bl { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events: none; font-variant-numeric: tabular-nums; }
@@ -432,13 +441,17 @@ class GarlandCard extends HTMLElement {
     const shuf = el("button", "shuf"); shuf.title = t.surprise; shuf.setAttribute("aria-label", t.surprise); shuf.append(icon("mdi:shuffle-variant"));
     shuf.addEventListener("click", () => { buzz(); this._call("surprise", {}).then(() => this._wake()).catch(() => {}); });
     this._shuf = shuf;
-    hdr.append(this._pwr, this._bri, shuf);
+    // a soft glow under the lit part of the bar
+    this._briWrap = el("div", "briwrap"); this._briGlow = el("div", "bglow");
+    this._briWrap.append(this._briGlow, this._bri);
+    hdr.append(this._pwr, this._briWrap, shuf);
     card.append(hdr);
   }
 
   _showBri(pct, on) {
     this._bri.classList.toggle("off", !on);
-    this._bri.style.setProperty("--b", `${pct}%`);
+    this._briWrap.classList.toggle("off", !on);
+    this._briWrap.style.setProperty("--b", `${pct}%`);
     this._briLbl.lastChild.textContent = on ? `${Math.round(pct)}%` : this._t.off;
   }
 
@@ -481,7 +494,7 @@ class GarlandCard extends HTMLElement {
       this._pwr.disabled = !avail; this._shuf.disabled = !avail;
       this._pwr.classList.toggle("on", on);
       this._pwr.setAttribute("aria-pressed", String(on));
-      this._briGrad.style.background = `linear-gradient(90deg, ${cols.map((c) => css(c)).join(", ")})`;
+      this._briGrad.style.background = this._briGlow.style.background = `linear-gradient(90deg, ${cols.map((c) => css(c)).join(", ")})`;
       this._briIn.disabled = !avail;
       if (!this._briSliding) { this._briIn.value = pct; this._showBri(pct, on); }
     }
@@ -959,15 +972,17 @@ class GarlandCard extends HTMLElement {
     const k = JSON.stringify([serialize(cols), on, this._lastPct]);
     if (k === this._glowKey) return;
     this._glowKey = k;
-    // the glow is 140% of the wheel, so a pin at p% sits at (20 + p * 1) / 1.4 %
+    // the glow is 170% of the wheel, so a pin at p% sits at (35 + p) / 1.7 %; big soft blobs that blend into each other
     const blobs = cols.map((c) => {
-      const a = c[0] * Math.PI / 180, r = Math.max(0.35, c[1] / 100) * 50;
-      const x = (20 + 50 + r * Math.cos(a)) / 1.4, y = (20 + 50 + r * Math.sin(a)) / 1.4;
-      return `radial-gradient(circle at ${x.toFixed(1)}% ${y.toFixed(1)}%, ${css(c, 1)} 0%, ${css(c, 0.55)} 14%, ${css(c, 0)} 40%)`;
+      const a = c[0] * Math.PI / 180, r = Math.max(0.35, c[1] / 100) * 42;
+      const x = (35 + 50 + r * Math.cos(a)) / 1.7, y = (35 + 50 + r * Math.sin(a)) / 1.7;
+      return `radial-gradient(circle at ${x.toFixed(1)}% ${y.toFixed(1)}%, ${css(c, 0.55)} 0%, ${css(c, 0.3)} 22%, ${css(c, 0)} 52%)`;
     });
-    this._glow.style.background = blobs.join(", ");
+    // and a ring of all colours mixed together underneath, so no single colour dominates
+    const ring = `conic-gradient(from 90deg, ${cols.map((c) => css(c, 0.28)).join(", ")}, ${css(cols[0], 0.28)})`;
+    this._glow.style.background = blobs.join(", ") + ", " + ring;
     const pct = this._lastPct || DEFAULT_BRIGHTNESS;
-    this._glow.style.opacity = on ? (0.6 + 0.4 * pct / 100).toFixed(2) : "0.12";
+    this._glow.style.opacity = on ? (0.55 + 0.3 * pct / 100).toFixed(2) : "0.1";
   }
 
   _drawTint() {
