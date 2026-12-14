@@ -24,6 +24,7 @@ set_colors:
           unit_of_measurement: s
           mode: box
     brightness:
+      default: 60
       selector:
         number:
           min: 1
@@ -57,6 +58,7 @@ set_effect:
       selector:
         text:
     brightness:
+      default: 60
       selector:
         number:
           min: 1
@@ -118,6 +120,7 @@ surprise:
         entity:
           multiple: true
     brightness:
+      default: 60
       selector:
         number:
           min: 1

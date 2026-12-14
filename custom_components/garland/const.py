@@ -43,7 +43,21 @@ PRESET_PALETTES = [
     {"name": "Sunset", "icon": "mdi:weather-sunset", "colors": [[345, 90], [5, 95], [22, 100], [38, 90], [275, 65]]},
     {"name": "Ice", "icon": "mdi:snowflake", "colors": [[195, 55], [210, 80], [180, 30], [225, 65], [200, 15]]},
     {"name": "Party", "icon": "mdi:party-popper", "colors": [[300, 100], [50, 100], [180, 100], [0, 100], [260, 100]]},
+    # base colours: one colour, with a little life in it
+    {"name": "Red", "icon": "mdi:heart", "colors": [[0, 100], [356, 92], [0, 100], [4, 94], [0, 100]]},
+    {"name": "Orange", "icon": "mdi:fire", "colors": [[24, 100], [20, 95], [24, 100], [28, 92], [24, 100]]},
+    {"name": "Yellow", "icon": "mdi:star", "colors": [[48, 100], [44, 92], [48, 100], [52, 88], [48, 100]]},
+    {"name": "Green", "icon": "mdi:leaf", "colors": [[120, 100], [115, 92], [120, 100], [126, 90], [120, 100]]},
+    {"name": "Blue", "icon": "mdi:water", "colors": [[225, 100], [220, 92], [225, 100], [230, 94], [225, 100]]},
+    {"name": "Purple", "icon": "mdi:flower", "colors": [[280, 100], [275, 90], [280, 100], [286, 92], [280, 100]]},
+    # themes
+    {"name": "Ocean", "icon": "mdi:waves", "colors": [[190, 100], [205, 90], [175, 70], [220, 100], [195, 55]]},
+    {"name": "Forest", "icon": "mdi:pine-tree-variant", "colors": [[110, 90], [85, 80], [140, 100], [60, 70], [125, 60]]},
+    {"name": "Aurora", "icon": "mdi:weather-night", "colors": [[150, 90], [170, 80], [280, 70], [130, 100], [300, 55]]},
+    {"name": "Halloween", "icon": "mdi:halloween", "colors": [[25, 100], [275, 90], [30, 100], [110, 85], [270, 100]]},
 ]
+# the first palettes Garland shipped with; stores from before "seeded" was kept had exactly these
+FIRST_PRESETS = ["Rainbow", "Christmas", "Warm", "Sunset", "Ice", "Party"]
 
 FRONTEND_URL = "/garland"
 CARD_FILE = "garland-card.js"

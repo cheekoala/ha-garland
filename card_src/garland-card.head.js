@@ -5,12 +5,13 @@
  *   entity: light.my_string_light      # the light, or any Garland entity of it
  *   mode: all | colors | effects        # optional, default all
  *   images: { candle: /local/candle.jpg } # optional, your own effect pictures
+ *   name: Christmas tree                # optional, default the light's name; false hides it
  *   header: false                       # optional, hide the power / brightness bar
  *
  * Reads the Garland entities on the light's device and calls the garland.* actions.
  * No build step, no dependencies.
  */
-const GARLAND_CARD_VERSION = "0.1.1";
+const GARLAND_CARD_VERSION = "0.1.2";
 
 const TEXT = {
   en: {
@@ -29,6 +30,11 @@ const TEXT = {
     power: "On / off", brightness: "Brightness", surprise: "Surprise me",
     styles: { linear: "Linear", scattered: "Scattered", mirrored: "Mirrored" },
     locked: (fx) => `${fx} is on. Your own colours come back when you stop it.`,
+    on: "On", off: "Off", unavailable: "Unavailable",
+    offline: "The string light can't be reached. Check that it has power, then give it a moment.",
+    more: (n) => `Show ${n} more`, less: "Show less",
+    ed: { entity: "Light (or any Garland entity of it)", name: "Name (empty: the light's name)", mode: "Show", header: "Power and brightness bar",
+      all: "Colours and effects", colors: "Colours only", effects: "Effects only" },
   },
   nl: {
     colours: "Kleuren", effects: "Effecten", palettes: "Paletten", edit: "Bewerken", done: "Klaar", add: "Nieuw",
@@ -46,6 +52,11 @@ const TEXT = {
     power: "Aan / uit", brightness: "Helderheid", surprise: "Verras me",
     styles: { linear: "Verloop", scattered: "Verspreid", mirrored: "Gespiegeld" },
     locked: (fx) => `${fx} staat aan. Je eigen kleuren komen terug als je stopt.`,
+    on: "Aan", off: "Uit", unavailable: "Niet bereikbaar",
+    offline: "De lichtslinger is niet bereikbaar. Kijk of hij stroom heeft en geef hem even.",
+    more: (n) => `Nog ${n} tonen`, less: "Minder tonen",
+    ed: { entity: "Lamp (of een Garland-entiteit ervan)", name: "Naam (leeg: de naam van de lamp)", mode: "Tonen", header: "Balk met aan/uit en helderheid",
+      all: "Kleuren en effecten", colors: "Alleen kleuren", effects: "Alleen effecten" },
   },
 };
 
@@ -67,6 +78,8 @@ const EFFECT_ORDER = ["slow_rotate", "candle", "fireplace", "sparkle", "glisten"
 const LAMP_FX = EFFECT_ORDER.filter((k) => k !== "slow_rotate");
 const DEFAULT_COLOURS = [[0, 100], [40, 100], [120, 100], [220, 100], [280, 100]];
 const COUNT = 5;
+const PALETTES_SHOWN = 7;  // the rest sits behind "show more"
+const DEFAULT_BRIGHTNESS = 60;  // whenever a brightness has to be picked without one known
 const STYLES = [["linear", "mdi:gradient-horizontal"], ["scattered", "mdi:dots-horizontal"], ["mirrored", "mdi:flip-horizontal"]];
 const MODES = { all: "all", alles: "all", colors: "colors", colours: "colors", kleuren: "colors", effects: "effects", effecten: "effects", effect: "effects" };
 
@@ -85,5 +98,7 @@ const stepSeconds = (p) => Math.round(300 * Math.pow(12 / 300, Math.min(Math.max
 const swatch = (cols) => `conic-gradient(from 200deg, ${cols.map((c) => css(c)).join(", ")}, ${css(cols[0])})`;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const icon = (name, cls) => { const i = el("ha-icon", cls); i.setAttribute("icon", name); return i; };
+// a tap you can feel in the Home Assistant app
+const buzz = (kind = "light") => window.dispatchEvent(new CustomEvent("haptic", { detail: kind }));
 const round = (c) => [Math.round(c[0] * 10) / 10, Math.round(c[1] * 10) / 10];
 

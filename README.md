@@ -11,7 +11,7 @@ ordinary light, with one colour at a time. Garland adds what the Hue app has:
 - **the lamp's own effects**: candle, fireplace, sparkle, glisten, opal, prism, underwater, cosmos, sunbeam and enchant,
   each with its own speed and, where the effect supports it, your own colour;
 - **slow drift**: your colours slide along the string, from a step every 12 seconds to one every 5 minutes;
-- **saved palettes** that you can name, edit and delete;
+- **palettes**: 16 to start with, plus your own, which you can name, edit and delete;
 - **a card** with on/off, brightness, a colour wheel, gradient style, palettes and effect tiles, in English and Dutch.
 
 Garland talks to the lamp directly over Zigbee, through ZHA. There's no bridge and no cloud.
@@ -74,13 +74,25 @@ Options:
 
 | Option | Default | |
 |---|---|---|
+| `name` | the light's name | your own title, or `false` to hide the name row |
 | `mode` | `all` | `all` (colours and effects), `colors` or `effects` |
 | `images` | built-in pictures | your own effect pictures, e.g. `images: {candle: /local/candle.jpg}` |
 | `header` | `true` | `false` hides the bar with on/off, brightness and "Surprise me" |
 
-The bar at the top has an on/off button, a brightness slider that shows your colours, and a "Surprise me" button.
-Under the colour strip you pick how the colours spread: linear, scattered or mirrored. While a lamp effect runs, the
-colour section is dimmed with a Stop button, so you can't end the effect by accident.
+You can also add it from the card picker (search for "Garland") and set it up there without YAML.
+
+- **At the top:** the light's name and what it's doing, an on/off button, a brightness slider that shows your colours,
+  and "Surprise me".
+- **Colours:** a wheel with your colours glowing around it, five segments, and linear, scattered or mirrored. The wheel
+  also works with the keyboard: 1–5 pick a segment, the arrows change it.
+- **Palettes:** 16 to start with (six single colours, themes and seasons). The first few show; "Show more" opens the
+  rest.
+- **Effects:** tap a tile to start it. Its panel has speed, brightness and, where it fits, its own colour. While a lamp
+  effect runs, the colour section waits behind a Stop button, so you can't end the effect by accident.
+- **Light off?** Picking colours, a palette or an effect turns it on at its last brightness. Where the card has to pick
+  a brightness without knowing one, it uses 60%.
+- **Out of reach?** The card says so and waits until the light is back.
+- In the Home Assistant app, taps give a small vibration.
 
 On a wide card, colours and effects sit side by side. On a narrow card or a phone, a switch at the top moves between
 them. The card follows your Home Assistant language: Dutch for Dutch, English for everything else.

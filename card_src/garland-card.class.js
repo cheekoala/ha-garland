@@ -1,5 +1,7 @@
 
 class GarlandCard extends HTMLElement {
+  static getConfigElement() { return document.createElement("garland-card-editor"); }
+
   static getStubConfig(hass) {
     const e = Object.values((hass && hass.entities) || {}).find((x) => x.platform === "garland" && x.translation_key === "colors");
     return { entity: e ? e.entity_id : "" };
@@ -77,7 +79,16 @@ class GarlandCard extends HTMLElement {
     const t = this._t;
     card.setAttribute("lang", this._lang);
     card.classList.add(mode === "all" ? "alles" : mode);
+    if (this._cfg.name !== false) {
+      const nr = el("div", "namerow");
+      this._nameEl = el("span", "lname"); this._stateEl = el("span", "lstate");
+      nr.append(icon("mdi:string-lights"), this._nameEl, this._stateEl);
+      card.append(nr);
+    }
     if (this._cfg.header !== false) this._buildHeader(card);
+    this._offline = el("div", "offline"); this._offline.hidden = true;
+    this._offline.append(icon("mdi:lan-disconnect"), el("span", null, t.offline));
+    card.append(this._offline);
     this._hasKleuren = mode !== "effects";
     this._hasEffecten = mode !== "colors";
     if (mode === "all") {
@@ -89,7 +100,7 @@ class GarlandCard extends HTMLElement {
       sw.append(this._tabK, this._tabE);
       card.append(sw);
     }
-    const panes = el("div", "panes"); card.append(panes);
+    const panes = el("div", "panes"); card.append(panes); this._panes = panes;
     if (this._hasKleuren) { this._paneK = el("div", "pane"); panes.append(this._paneK); this._buildKleuren(this._paneK); }
     if (this._hasEffecten) { this._paneE = el("div", "pane"); panes.append(this._paneE); this._buildEffecten(this._paneE); }
     this._msg = el("div", "msg"); card.append(this._msg);
@@ -102,21 +113,18 @@ class GarlandCard extends HTMLElement {
     const t = this._t;
     const hdr = el("div", "hdr");
     this._pwr = el("button", "pwr"); this._pwr.title = t.power; this._pwr.setAttribute("aria-label", t.power); this._pwr.append(icon("mdi:power"));
-    this._pwr.addEventListener("click", () => this._hass.callService("light", "toggle", { entity_id: this._light }).catch((e) => this._toast(t.failed(e.message || e))));
+    this._pwr.addEventListener("click", () => { buzz(); this._hass.callService("light", "toggle", { entity_id: this._light }).catch((e) => this._toast(t.failed(e.message || e))); });
     this._bri = el("div", "bri");
     this._briGrad = el("div", "grad"); this._briFill = el("div", "fill");
     this._briLbl = el("span", "bl"); this._briLbl.append(icon("mdi:brightness-6"), el("span"));
     this._briIn = el("input"); this._briIn.type = "range"; this._briIn.min = 1; this._briIn.max = 100; this._briIn.step = 1;
     this._briIn.setAttribute("aria-label", t.brightness);
     this._briIn.addEventListener("input", () => { this._briSliding = true; this._showBri(Number(this._briIn.value), true); });
-    this._briIn.addEventListener("change", () => {
-      this._briSliding = false;
-      this._hass.callService("light", "turn_on", { entity_id: this._light, brightness_pct: Number(this._briIn.value) })
-        .catch((e) => this._toast(t.failed(e.message || e)));
-    });
+    this._briIn.addEventListener("change", () => { this._briSliding = false; this._setBrightness(Number(this._briIn.value)); });
     this._bri.append(this._briGrad, this._briFill, this._briLbl, this._briIn);
     const shuf = el("button", "shuf"); shuf.title = t.surprise; shuf.setAttribute("aria-label", t.surprise); shuf.append(icon("mdi:shuffle-variant"));
-    shuf.addEventListener("click", () => this._call("surprise", {}).catch(() => {}));
+    shuf.addEventListener("click", () => { buzz(); this._call("surprise", {}).then(() => this._wake()).catch(() => {}); });
+    this._shuf = shuf;
     hdr.append(this._pwr, this._bri, shuf);
     card.append(hdr);
   }
@@ -124,22 +132,53 @@ class GarlandCard extends HTMLElement {
   _showBri(pct, on) {
     this._bri.classList.toggle("off", !on);
     this._bri.style.setProperty("--b", `${pct}%`);
-    this._briLbl.lastChild.textContent = on ? `${Math.round(pct)}%` : (this._lang === "nl" ? "Uit" : "Off");
+    this._briLbl.lastChild.textContent = on ? `${Math.round(pct)}%` : this._t.off;
   }
 
-  _updateHeader() {
-    if (!this._pwr) return;
+  // the light itself: on/off, brightness (the last one known, else 60%), reachable or not
+  get _lamp() {
     const st = this._hass.states[this._light];
-    const on = !!st && st.state === "on";
-    this._pwr.classList.toggle("on", on);
-    this._pwr.setAttribute("aria-pressed", String(on));
+    const avail = !!st && st.state !== "unavailable" && st.state !== "unknown";
+    const on = avail && st.state === "on";
+    if (on && st.attributes.brightness) this._lastPct = Math.max(1, Math.round(st.attributes.brightness / 255 * 100));
+    return { st, avail, on, pct: this._lastPct || DEFAULT_BRIGHTNESS };
+  }
+
+  _setBrightness(pct) {
+    buzz("selection");
+    this._hass.callService("light", "turn_on", { entity_id: this._light, brightness_pct: Math.round(pct) })
+      .catch((e) => this._toast(this._t.failed(e.message || e)));
+  }
+
+  // picking colours, a palette or an effect while the light is off also turns it on (at its last brightness)
+  _wake() {
+    const { avail, on } = this._lamp;
+    if (!avail || on || this._waking) return;
+    this._waking = true; setTimeout(() => { this._waking = false; }, 3000);
+    this._hass.callService("light", "turn_on", { entity_id: this._light }).catch((e) => this._toast(this._t.failed(e.message || e)));
+  }
+
+  _updateLight() {
+    const { st, avail, on, pct } = this._lamp;
     const cols = fit(this._attrs.hs_colors);
-    this._briGrad.style.background = `linear-gradient(90deg, ${cols.map((c) => css(c)).join(", ")})`;
-    if (!this._briSliding) {
-      const pct = on && st.attributes.brightness ? Math.max(1, Math.round(st.attributes.brightness / 255 * 100)) : 0;
-      if (on) this._briIn.value = pct;
-      this._showBri(pct, on);
+    if (this._nameEl) {
+      this._nameEl.textContent = (typeof this._cfg.name === "string" && this._cfg.name) || (st && st.attributes.friendly_name) || this._light || "";
+      const fx = this._effect;
+      const what = FX[fx] ? this._fxName(fx) : (this._attrs.palette || this._t.on);
+      this._stateEl.textContent = !avail ? this._t.unavailable : on ? `${what} · ${pct}%` : this._t.off;
     }
+    this._offline.hidden = avail;
+    this._panes.classList.toggle("dim", !avail);
+    this._panes.inert = !avail;
+    if (this._pwr) {
+      this._pwr.disabled = !avail; this._shuf.disabled = !avail;
+      this._pwr.classList.toggle("on", on);
+      this._pwr.setAttribute("aria-pressed", String(on));
+      this._briGrad.style.background = `linear-gradient(90deg, ${cols.map((c) => css(c)).join(", ")})`;
+      this._briIn.disabled = !avail;
+      if (!this._briSliding) { this._briIn.value = pct; this._showBri(pct, on); }
+    }
+    if (this._fxBri && !this._fxBriSliding) { this._fxBri.value = pct; this._showFxBri(pct, on); }
   }
 
   _showTab(tab) {
@@ -168,7 +207,9 @@ class GarlandCard extends HTMLElement {
     pane.append(this._lock);
     const edit = el("div", "edit"); this._edit = edit; pane.append(edit);
     pane = edit;
-    this._w = this._wheel(false); pane.append(this._w);
+    this._w = this._wheel(false);
+    const wb = el("div", "wheelbox"); this._glow = el("div", "glow");
+    wb.append(this._glow, this._w); pane.append(wb);
     this._strip = el("div", "strip"); pane.append(this._strip);
     for (let i = 0; i < COUNT; i++) {
       const b = el("button", "seg", String(i + 1)); b.title = t.segment(i + 1); b.setAttribute("aria-label", t.pickSegment(i + 1));
@@ -178,7 +219,7 @@ class GarlandCard extends HTMLElement {
     const styles = el("div", "styles"); this._styleBtns = {};
     for (const [key, ic] of STYLES) {
       const b = el("button"); b.append(icon(ic), el("span", null, t.styles[key]));
-      b.addEventListener("click", () => this._setStyle(key));
+      b.addEventListener("click", () => { buzz("selection"); this._setStyle(key); });
       this._styleBtns[key] = b; styles.append(b);
     }
     pane.append(styles);
@@ -191,6 +232,9 @@ class GarlandCard extends HTMLElement {
     sh.append(this._updBtn, this._editBtn);
     pane.append(sh);
     this._pals = el("div", "pals"); pane.append(this._pals);
+    this._moreBtn = el("button", "more"); this._moreBtn.hidden = true;
+    this._moreBtn.addEventListener("click", () => { this._showAll = !this._showAll; this._drawPalettes(); });
+    pane.append(this._moreBtn);
     this._editor = el("div", "editor"); this._editor.hidden = true; pane.append(this._editor);
     this._items = [];
   }
@@ -214,7 +258,11 @@ class GarlandCard extends HTMLElement {
       const play = el("span", "play"); play.append(icon("mdi:play"));
       bar.append(el("span", "tname", this._fxName(key)), play);
       tile.append(pic, bar);
-      tile.addEventListener("click", () => this._call("set_effect", { effect: this._effect === key ? "none" : key }).catch(() => {}));
+      tile.addEventListener("click", () => {
+        buzz();
+        const start = this._effect !== key;
+        this._call("set_effect", { effect: start ? key : "none" }).then(() => { if (start) this._wake(); }).catch(() => {});
+      });
       this._tileEls[key] = tile;
       this._tiles.append(tile);
     }
@@ -235,6 +283,14 @@ class GarlandCard extends HTMLElement {
     sp.append(icon("mdi:snail"), this._range, icon("mdi:rabbit")); sheet.append(sp);
     this._range.addEventListener("input", () => { this._sliding = true; this._showSpeed(Number(this._range.value)); });
     this._range.addEventListener("change", () => { this._sliding = false; this._saveEffect({ speed: Number(this._range.value) }); });
+
+    const lb = el("div", "lblrow"); lb.append(el("span", "lbl", t.brightness)); this._fxBriVal = el("span", "val"); lb.append(this._fxBriVal); sheet.append(lb);
+    const bp = el("div", "speed");
+    this._fxBri = el("input"); this._fxBri.type = "range"; this._fxBri.min = 1; this._fxBri.max = 100; this._fxBri.step = 1;
+    this._fxBri.className = "fxbri"; this._fxBri.setAttribute("aria-label", t.brightness);
+    bp.append(icon("mdi:brightness-5"), this._fxBri, icon("mdi:brightness-7")); sheet.append(bp);
+    this._fxBri.addEventListener("input", () => { this._fxBriSliding = true; this._showFxBri(Number(this._fxBri.value), true); });
+    this._fxBri.addEventListener("change", () => { this._fxBriSliding = false; this._setBrightness(Number(this._fxBri.value)); });
 
     const col = el("div", "colour"); this._colourBox = col;
     const lr2 = el("div", "lblrow"); lr2.append(el("span", "lbl", t.colour)); col.append(lr2);
@@ -279,6 +335,20 @@ class GarlandCard extends HTMLElement {
     const end = (ev) => { if (this._drag !== w) return; this._drag = null; this._pick(w, ev, "end"); };
     w.addEventListener("pointerup", end);
     w.addEventListener("pointercancel", end);
+    if (!small) {
+      // arrows: left/right turn the colour, up/down make it richer or paler; 1–5 pick a segment
+      w.tabIndex = 0;
+      w.addEventListener("keydown", (ev) => {
+        if (/^[1-5]$/.test(ev.key)) { this._sel = Number(ev.key) - 1; this._drawColours(); ev.preventDefault(); return; }
+        const step = ev.shiftKey ? 15 : 5;
+        const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[ev.key];
+        if (!d) return;
+        ev.preventDefault();
+        const [h, sat] = this._cols[this._sel];
+        this._loaded = null;
+        this._setColour(this._sel, [(h + d[0] + 360) % 360, Math.min(100, Math.max(0, sat + d[1]))], "move");
+      });
+    }
     return w;
   }
 
@@ -318,7 +388,7 @@ class GarlandCard extends HTMLElement {
 
   // ---------------------------------------------------------------- update from HA
   _update() {
-    this._updateHeader();
+    this._updateLight();
     if (this._hasKleuren) this._updateKleuren();
     if (this._hasEffecten) this._updateEffecten();
   }
@@ -352,6 +422,7 @@ class GarlandCard extends HTMLElement {
   }
 
   _setStyle(key) {
+    this._wake();
     if (this._ids.style) {
       this._hass.callService("select", "select_option", { entity_id: this._ids.style, option: key })
         .catch((e) => this._toast(this._t.failed(e.message || e)));
@@ -399,6 +470,7 @@ class GarlandCard extends HTMLElement {
       b.classList.toggle("sel", i === this._sel);
       b.classList.toggle("dark", !isLight(c));
     });
+    if (this._glow) this._drawGlow(this._lamp.on);
     this._drawPalettes();
   }
 
@@ -422,7 +494,7 @@ class GarlandCard extends HTMLElement {
     this._dirty = false;
     if (v === this._lastWritten && v === this._seenText) { this._pending = false; return; }
     this._lastWritten = v;
-    this._call("set_colors", { colors: this._cols.map(round) }).catch(() => {}).finally(() => { this._pending = false; });
+    this._call("set_colors", { colors: this._cols.map(round) }).then(() => this._wake()).catch(() => {}).finally(() => { this._pending = false; });
   }
 
   // ---------------------------------------------------------------- palettes
@@ -430,10 +502,20 @@ class GarlandCard extends HTMLElement {
     if (!this._pals) return;
     const t = this._t;
     const current = serialize(this._cols);
-    const key = JSON.stringify([this._items, !!this._editMode, this._editing, this._lang]);
+    const all = this._items || [];
+    let shown = all;
+    if (!this._editMode && !this._showAll && all.length > PALETTES_SHOWN + 1) {
+      shown = all.slice(0, PALETTES_SHOWN);
+      const act = all.slice(PALETTES_SHOWN).find((p) => serialize(p.cols) === current);
+      if (act) shown = shown.concat(act);  // the palette that's on stays in view
+    }
+    const hiddenCount = all.length - shown.length;
+    this._moreBtn.hidden = this._editMode || (hiddenCount === 0 && !this._showAll) || all.length <= PALETTES_SHOWN + 1;
+    this._moreBtn.textContent = this._showAll ? t.less : t.more(hiddenCount);
+    const key = JSON.stringify([shown.map((p) => p.uid), all, !!this._editMode, this._editing, this._lang]);
     if (key === this._palKey) {
-      [...this._pals.querySelectorAll(".pal:not(.add)")].forEach((b, i) => {
-        const p = this._items[i];
+      [...this._pals.querySelectorAll(".pal:not(.add)")].forEach((b) => {
+        const p = all.find((x) => x.uid === b.dataset.uid);
         const on = !!p && serialize(p.cols) === current && !this._editMode;
         b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on));
       });
@@ -442,9 +524,9 @@ class GarlandCard extends HTMLElement {
     }
     this._palKey = key;
     this._pals.textContent = "";
-    for (const p of this._items || []) {
+    for (const p of shown) {
       const b = el("button", "pal");
-      b.title = p.name;
+      b.title = p.name; b.dataset.uid = p.uid;
       const on = serialize(p.cols) === current && !this._editMode;
       b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on));
       b.classList.toggle("editing", !!this._editMode && this._editing === p.uid);
@@ -453,13 +535,14 @@ class GarlandCard extends HTMLElement {
       if (this._editMode) { const bd = el("span", "badge"); bd.append(icon("mdi:pencil")); sw.append(bd); }
       b.append(sw, el("span", "nm", p.name));
       b.addEventListener("click", () => {
+        buzz();
         if (this._editMode) { this._editing = p.uid; this._openEditor("edit", p); this._drawPalettes(); return; }
         this._cols = p.cols.map((c) => c.slice());
         this._loaded = p.uid;
         this._lastWritten = serialize(this._cols);
         this._pending = true;
         this._drawColours();
-        this._call("apply_palette", { palette: p.name }).catch(() => {}).finally(() => { this._pending = false; });
+        this._call("apply_palette", { palette: p.name }).then(() => this._wake()).catch(() => {}).finally(() => { this._pending = false; });
       });
       this._pals.append(b);
     }
@@ -558,6 +641,28 @@ class GarlandCard extends HTMLElement {
     }
   }
 
+  _showFxBri(pct, on) {
+    this._fxBri.style.setProperty("--p", `${pct}%`);
+    this._fxBriVal.textContent = on ? `${Math.round(pct)}%` : this._t.off;
+  }
+
+  // ambilight: the colours you picked glow around the wheel, brighter when the string is brighter
+  _drawGlow(on) {
+    const cols = this._cols || fit(this._attrs.hs_colors);
+    const k = JSON.stringify([serialize(cols), on, this._lastPct]);
+    if (k === this._glowKey) return;
+    this._glowKey = k;
+    // the glow is 140% of the wheel, so a pin at p% sits at (20 + p * 1) / 1.4 %
+    const blobs = cols.map((c) => {
+      const a = c[0] * Math.PI / 180, r = Math.max(0.35, c[1] / 100) * 50;
+      const x = (20 + 50 + r * Math.cos(a)) / 1.4, y = (20 + 50 + r * Math.sin(a)) / 1.4;
+      return `radial-gradient(circle at ${x.toFixed(1)}% ${y.toFixed(1)}%, ${css(c, 1)} 0%, ${css(c, 0.55)} 14%, ${css(c, 0)} 40%)`;
+    });
+    this._glow.style.background = blobs.join(", ");
+    const pct = this._lastPct || DEFAULT_BRIGHTNESS;
+    this._glow.style.opacity = on ? (0.6 + 0.4 * pct / 100).toFixed(2) : "0.12";
+  }
+
   _drawTint() {
     const t = this._tint;
     if (t) this._lastTint = t;
@@ -585,9 +690,49 @@ class GarlandCard extends HTMLElement {
   }
 }
 
+// ---------------------------------------------------------------- visual editor
+class GarlandCardEditor extends HTMLElement {
+  setConfig(config) { this._config = { ...config }; this._render(); }
+  set hass(hass) { this._hass = hass; this._render(); }
+
+  get _t() {
+    const l = (this._hass && ((this._hass.locale && this._hass.locale.language) || this._hass.language)) || "en";
+    return TEXT[l.startsWith("nl") ? "nl" : "en"];
+  }
+
+  _render() {
+    if (!this._hass || !this._config) return;
+    const ed = this._t.ed;
+    if (!this._form) {
+      this._form = document.createElement("ha-form");
+      this._form.computeLabel = (s) => ed[s.name] || s.name;
+      this._form.addEventListener("value-changed", (ev) => {
+        const v = { ...ev.detail.value };
+        if (!v.name) delete v.name;
+        if (v.mode === "all") delete v.mode;
+        if (v.header !== false) delete v.header;
+        this._config = { ...this._config, ...v };
+        for (const k of ["name", "mode", "header"]) if (!(k in v)) delete this._config[k];
+        this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true }));
+      });
+      this.appendChild(this._form);
+    }
+    this._form.hass = this._hass;
+    this._form.schema = [
+      { name: "entity", required: true, selector: { entity: { filter: [{ integration: "garland", domain: "sensor" }, { integration: "zha", domain: "light" }] } } },
+      { name: "name", selector: { text: {} } },
+      { name: "mode", selector: { select: { mode: "dropdown", options: ["all", "colors", "effects"].map((m) => ({ value: m, label: ed[m] })) } } },
+      { name: "header", selector: { boolean: {} } },
+    ];
+    const c = this._config;
+    this._form.data = { entity: c.entity, name: typeof c.name === "string" ? c.name : "", mode: MODES[String(c.mode || "all").toLowerCase()] || "all", header: c.header !== false };
+  }
+}
+
 if (!customElements.get("garland-card")) {
   customElements.define("garland-card", GarlandCard);
+  if (!customElements.get("garland-card-editor")) customElements.define("garland-card-editor", GarlandCardEditor);
   window.customCards = window.customCards || [];
-  window.customCards.push({ type: "garland-card", name: "Garland", description: "Hue-style colour wheel, palettes and effects for Garland string lights.", preview: false });
+  window.customCards.push({ type: "garland-card", name: "Garland", description: "Colour wheel, palettes, effects and brightness for Garland string lights.", preview: true, documentationURL: "https://github.com/cheekoala/ha-garland" });
   console.info(`%c garland-card ${GARLAND_CARD_VERSION} `, "background:#7c4dff;color:#fff;border-radius:4px");
 }

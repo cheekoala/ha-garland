@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.storage import Store
 
-from .const import DOMAIN, PRESET_PALETTES
+from .const import DOMAIN, FIRST_PRESETS, PRESET_PALETTES
 
 STORAGE_VERSION = 1
 MAX_NAME = 40
@@ -21,14 +21,28 @@ class PaletteStore:
         self._store: Store[dict] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.palettes")
         self._palettes: list[dict] = []
         self._listeners: list[Callable[[], None]] = []
+        self._seeded: list[str] = []
 
     async def async_load(self) -> None:
         data = await self._store.async_load()
         if data is None:
             self._palettes = copy.deepcopy(PRESET_PALETTES)
-            await self._store.async_save({"palettes": self._palettes})
-        else:
-            self._palettes = data.get("palettes", [])
+            self._seeded = [p["name"] for p in PRESET_PALETTES]
+            await self._async_write()
+            return
+        self._palettes = data.get("palettes", [])
+        self._seeded = list(data.get("seeded", FIRST_PRESETS))
+        # palettes added in a later version join once; ones you deleted or renamed stay gone
+        new = [p for p in PRESET_PALETTES if p["name"] not in self._seeded]
+        if new:
+            for preset in new:
+                self._seeded.append(preset["name"])
+                if preset["name"] not in self.names:
+                    self._palettes.append(copy.deepcopy(preset))
+            await self._async_write()
+
+    async def _async_write(self) -> None:
+        await self._store.async_save({"palettes": self._palettes, "seeded": self._seeded})
 
     @property
     def palettes(self) -> list[dict]:
@@ -56,7 +70,7 @@ class PaletteStore:
         return lambda: self._listeners.remove(listener)
 
     async def _async_changed(self) -> None:
-        await self._store.async_save({"palettes": self._palettes})
+        await self._async_write()
         for listener in list(self._listeners):
             listener()
 

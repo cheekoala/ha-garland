@@ -162,15 +162,15 @@ async def test_palettes(hass: HomeAssistant, light, zha_calls) -> None:
     await settle(hass)
     pal = hass.states.get(f"select.{PREFIX}_palette")
     assert pal.state == "All red" and "All red" in pal.attributes["options"]
-    await hass.services.async_call(DOMAIN, "rename_palette", {"palette": "All red", "new_name": "Red"}, blocking=True)
+    await hass.services.async_call(DOMAIN, "rename_palette", {"palette": "All red", "new_name": "Scarlet"}, blocking=True)
     await settle(hass)
-    assert hass.states.get(f"select.{PREFIX}_palette").state == "Red"
+    assert hass.states.get(f"select.{PREFIX}_palette").state == "Scarlet"
     with pytest.raises(ServiceValidationError):
-        await hass.services.async_call(DOMAIN, "rename_palette", {"palette": "Red", "new_name": "Ice"}, blocking=True)
-    await hass.services.async_call(DOMAIN, "delete_palette", {"palette": "Red"}, blocking=True)
+        await hass.services.async_call(DOMAIN, "rename_palette", {"palette": "Scarlet", "new_name": "Ice"}, blocking=True)
+    await hass.services.async_call(DOMAIN, "delete_palette", {"palette": "Scarlet"}, blocking=True)
     await settle(hass)
     pal = hass.states.get(f"select.{PREFIX}_palette")
-    assert pal.state == "unknown" and "Red" not in pal.attributes["options"]
+    assert pal.state == "unknown" and "Scarlet" not in pal.attributes["options"]
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(DOMAIN, "apply_palette", {"entity_id": LIGHT, "palette": "Nope"}, blocking=True)
 
@@ -241,3 +241,30 @@ async def test_card_is_served(hass: HomeAssistant, hass_client) -> None:
     entry.add_to_hass(hass)
     await async_remove_entry(hass, entry)
     assert [i["url"] for i in resources.async_items()] == ["/local/other-card.js"]
+
+
+async def test_new_presets_join_old_stores_once(hass: HomeAssistant, hass_storage, light, zha_calls) -> None:
+    """A store from 0.1.x gets the new presets; ones you deleted or renamed stay gone."""
+    hass_storage[f"{DOMAIN}.palettes"] = {
+        "version": 1, "minor_version": 1, "key": f"{DOMAIN}.palettes",
+        "data": {"palettes": [
+            {"name": "Regenboog", "icon": "mdi:palette", "colors": [[0, 100], [120, 100]]},  # renamed Rainbow
+            {"name": "Warm", "icon": "", "colors": [[20, 90]]},
+            {"name": "Red", "icon": "", "colors": [[5, 50]]},  # own palette that happens to share a new name
+        ]},
+    }
+    await setup_garland(hass, light)
+    names = hass.states.get(f"select.{PREFIX}_palette").attributes["options"]
+    assert names[:3] == ["Regenboog", "Warm", "Red"]
+    assert "Rainbow" not in names and "Christmas" not in names  # not brought back
+    for new in ("Orange", "Yellow", "Green", "Blue", "Purple", "Ocean", "Forest", "Aurora", "Halloween"):
+        assert new in names
+    assert names.count("Red") == 1
+    saved = hass_storage[f"{DOMAIN}.palettes"]["data"]
+    assert len(saved["seeded"]) == 16 and "Rainbow" in saved["seeded"]
+    # deleting a new one keeps it deleted after a reload
+    await hass.services.async_call(DOMAIN, "delete_palette", {"palette": "Ocean"}, blocking=True)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    await hass.config_entries.async_reload(entry.entry_id)
+    await settle(hass)
+    assert "Ocean" not in hass.states.get(f"select.{PREFIX}_palette").attributes["options"]
