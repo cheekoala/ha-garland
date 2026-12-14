@@ -1,0 +1,242 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lichtslinger toevoegen",
+        "description": "Kies de Hue Festavia-lichtslinger die je aan ZHA hebt gekoppeld. Garland voegt er effecten, paletten en langzaam draaiende kleuren aan toe.",
+        "data": {
+          "light": "Lichtslinger"
+        }
+      }
+    },
+    "error": {
+      "not_zha": "Deze lamp is geen ZHA-apparaat."
+    },
+    "abort": {
+      "already_configured": "Deze lichtslinger heeft al Garland."
+    }
+  },
+  "entity": {
+    "select": {
+      "effect": {
+        "name": "Effect",
+        "state": {
+          "none": "Geen",
+          "slow_rotate": "Langzaam draaien",
+          "candle": "Kaars",
+          "fireplace": "Haardvuur",
+          "sparkle": "Sprankel",
+          "glisten": "Glinster",
+          "opal": "Opaal",
+          "prism": "Prisma",
+          "underwater": "Onderwater",
+          "cosmos": "Kosmos",
+          "sunbeam": "Zonnestraal",
+          "enchant": "Betoverend"
+        }
+      },
+      "gradient_style": {
+        "name": "Kleurverdeling",
+        "state": {
+          "linear": "Verloop",
+          "scattered": "Verspreid",
+          "mirrored": "Gespiegeld"
+        }
+      },
+      "palette": {
+        "name": "Palet"
+      }
+    },
+    "number": {
+      "effect_speed": {
+        "name": "Effectsnelheid"
+      }
+    },
+    "sensor": {
+      "colors": {
+        "name": "Kleuren"
+      }
+    }
+  },
+  "selector": {
+    "effect": {
+      "options": {
+        "none": "Geen",
+        "slow_rotate": "Langzaam draaien",
+        "candle": "Kaars",
+        "fireplace": "Haardvuur",
+        "sparkle": "Sprankel",
+        "glisten": "Glinster",
+        "opal": "Opaal",
+        "prism": "Prisma",
+        "underwater": "Onderwater",
+        "cosmos": "Kosmos",
+        "sunbeam": "Zonnestraal",
+        "enchant": "Betoverend"
+      }
+    },
+    "gradient_style": {
+      "options": {
+        "linear": "Verloop",
+        "scattered": "Verspreid",
+        "mirrored": "Gespiegeld"
+      }
+    }
+  },
+  "exceptions": {
+    "palette_not_found": {
+      "message": "Er is geen palet met de naam '{name}'."
+    },
+    "palette_exists": {
+      "message": "Er is al een palet met de naam '{name}'."
+    },
+    "palette_name_empty": {
+      "message": "Een palet heeft een naam nodig."
+    },
+    "no_effect": {
+      "message": "Er loopt geen effect."
+    },
+    "no_garland": {
+      "message": "Geen Garland gevonden voor {entities}."
+    },
+    "colors_or_entity": {
+      "message": "Geef kleuren op, of een Garland om de huidige kleuren van te nemen."
+    }
+  },
+  "services": {
+    "set_colors": {
+      "name": "Kleuren instellen",
+      "description": "Zet tot negen kleuren langs de slinger. Een lopend lampeffect stopt, tenzij je het laat staan.",
+      "fields": {
+        "entity_id": {
+          "name": "Garland",
+          "description": "De lichtslinger, of een Garland-entiteit ervan."
+        },
+        "colors": {
+          "name": "Kleuren",
+          "description": "Hexcodes, [tint, verzadiging] of [r, g, b], één per segment."
+        },
+        "style": {
+          "name": "Kleurverdeling",
+          "description": "Hoe de kleuren over de slinger verdeeld worden."
+        },
+        "transition": {
+          "name": "Overgang",
+          "description": "Overgangstijd in seconden."
+        },
+        "brightness": {
+          "name": "Helderheid",
+          "description": "Optioneel: meteen ook de helderheid instellen."
+        },
+        "keep_effect": {
+          "name": "Effect laten staan",
+          "description": "Een lopend lampeffect niet stoppen; de kleuren verschijnen zodra het stopt."
+        }
+      }
+    },
+    "set_effect": {
+      "name": "Effect instellen",
+      "description": "Start een effect, of 'geen' om terug te gaan naar je kleuren. Snelheid en kleur worden per effect onthouden.",
+      "fields": {
+        "entity_id": {
+          "name": "Garland",
+          "description": "De lichtslinger, of een Garland-entiteit ervan."
+        },
+        "effect": {
+          "name": "Effect",
+          "description": "Het effect."
+        },
+        "speed": {
+          "name": "Snelheid",
+          "description": "0 tot 100%. Langzaam draaien: 0% is 30 minuten per stap, 100% is 12 seconden."
+        },
+        "color": {
+          "name": "Kleur",
+          "description": "Een eigen kleur voor het effect (hex), of 'default'."
+        },
+        "brightness": {
+          "name": "Helderheid",
+          "description": "Optioneel: meteen ook de helderheid instellen."
+        }
+      }
+    },
+    "apply_palette": {
+      "name": "Palet toepassen",
+      "description": "Zet een opgeslagen palet op de slinger.",
+      "fields": {
+        "entity_id": {
+          "name": "Garland",
+          "description": "De lichtslinger, of een Garland-entiteit ervan."
+        },
+        "palette": {
+          "name": "Palet",
+          "description": "Naam van een opgeslagen palet."
+        },
+        "keep_effect": {
+          "name": "Effect laten staan",
+          "description": "Een lopend lampeffect niet stoppen."
+        }
+      }
+    },
+    "save_palette": {
+      "name": "Palet opslaan",
+      "description": "Slaat kleuren op als palet met een naam (overschrijft een palet met dezelfde naam).",
+      "fields": {
+        "entity_id": {
+          "name": "Garland",
+          "description": "Neem de kleuren die deze slinger nu laat zien."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Naam van het palet."
+        },
+        "colors": {
+          "name": "Kleuren",
+          "description": "Kleuren, als je ze niet van een slinger neemt."
+        },
+        "icon": {
+          "name": "Icoon",
+          "description": "Icoon op het palet."
+        }
+      }
+    },
+    "rename_palette": {
+      "name": "Palet hernoemen",
+      "description": "Geeft een opgeslagen palet een nieuwe naam.",
+      "fields": {
+        "palette": {
+          "name": "Palet",
+          "description": "Huidige naam."
+        },
+        "new_name": {
+          "name": "Nieuwe naam",
+          "description": "Nieuwe naam."
+        }
+      }
+    },
+    "delete_palette": {
+      "name": "Palet verwijderen",
+      "description": "Verwijdert een opgeslagen palet.",
+      "fields": {
+        "palette": {
+          "name": "Palet",
+          "description": "Naam van het palet."
+        }
+      }
+    },
+    "surprise": {
+      "name": "Verras me",
+      "description": "Een rustige willekeurige show: een ander opgeslagen palet met een kalm effect op lage snelheid, soms in een kleur uit het palet.",
+      "fields": {
+        "entity_id": {
+          "name": "Garland",
+          "description": "De lichtslinger, of een Garland-entiteit ervan."
+        },
+        "brightness": {
+          "name": "Helderheid",
+          "description": "Optioneel: meteen ook de helderheid instellen."
+        }
+      }
+    }
+  }
+}

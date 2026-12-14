@@ -1,0 +1,1637 @@
+[
+ {
+  "in": {
+   "colours": [
+    [
+     140.0,
+     20.669
+    ],
+    [
+     487.224,
+     62.907
+    ]
+   ],
+   "style": "linear",
+   "effect": "candle",
+   "speed": 100,
+   "colour": [
+    216.727,
+    56.125
+   ],
+   "transition": 1800,
+   "brightness": 0,
+   "offset": 1,
+   "stop": false
+  },
+  "frames": [
+   "a9 00 01 b3 31 4b 35 01 ff"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     0.0,
+     50.0
+    ],
+    [
+     0.0,
+     50.0
+    ],
+    [
+     386.084,
+     100.0
+    ],
+    [
+     415.694,
+     100.0
+    ],
+    [
+     709.359,
+     50.0
+    ],
+    [
+     186.0,
+     0.0
+    ]
+   ],
+   "style": "mirrored",
+   "effect": "sparkle",
+   "speed": 70.18203134585514,
+   "colour": null,
+   "transition": 0.4,
+   "brightness": 60,
+   "offset": 1,
+   "stop": false
+  },
+  "frames": [
+   "a3 00 01 98 0a b3"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     0.0,
+     41.134
+    ]
+   ],
+   "style": "linear",
+   "effect": "sunbeam",
+   "speed": 20,
+   "colour": [
+    76.546,
+    49.923
+   ],
+   "transition": 0.4,
+   "brightness": 100,
+   "offset": 2,
+   "stop": false
+  },
+  "frames": [
+   "ab 00 01 fe ea 5c 55 7b 10 33"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     360.0,
+     5.455
+    ],
+    [
+     78.0,
+     50.0
+    ],
+    [
+     360.0,
+     50.0
+    ],
+    [
+     380.962,
+     73.233
+    ],
+    [
+     0.0,
+     100.0
+    ],
+    [
+     222.0,
+     100.0
+    ],
+    [
+     699.759,
+     100.0
+    ]
+   ],
+   "style": "mirrored",
+   "effect": "cosmos",
+   "speed": 6,
+   "colour": null,
+   "transition": 30,
+   "brightness": 1,
+   "offset": 1,
+   "stop": true
+  },
+  "frames": [
+   "a3 00 01 03 0f 0f"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     632.167,
+     79.169
+    ],
+    [
+     272.0,
+     50.0
+    ],
+    [
+     0.0,
+     50.0
+    ],
+    [
+     276.0,
+     50.0
+    ]
+   ],
+   "style": "mirrored",
+   "effect": "enchant",
+   "speed": 100,
+   "colour": null,
+   "transition": 1800,
+   "brightness": 100,
+   "offset": 0,
+   "stop": true
+  },
+  "frames": [
+   "a3 00 01 fe 11 ff"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "style": "scattered",
+   "effect": "enchant",
+   "speed": 100,
+   "colour": [
+    47.632,
+    93.551
+   ],
+   "transition": 30,
+   "brightness": 0,
+   "offset": 0,
+   "stop": false
+  },
+  "frames": [
+   "a9 00 01 3d 81 46 76 11 ff"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     304.977,
+     72.437
+    ],
+    [
+     43.641,
+     0.0
+    ],
+    [
+     360.0,
+     50.0
+    ],
+    [
+     360.0,
+     87.923
+    ],
+    [
+     36.424,
+     0.0
+    ],
+    [
+     360.0,
+     50.0
+    ]
+   ],
+   "style": "linear",
+   "effect": "fireplace",
+   "speed": 50,
+   "colour": [
+    95.473,
+    78.407
+   ],
+   "transition": 171.14953736815218,
+   "brightness": 100,
+   "offset": 43376,
+   "stop": true
+  },
+  "frames": [
+   "ab 00 01 fe ee 46 21 a1 02 7f"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     213.63,
+     81.017
+    ],
+    [
+     244.0,
+     1.541
+    ],
+    [
+     612.967,
+     0.0
+    ],
+    [
+     291.0,
+     61.576
+    ]
+   ],
+   "style": "mirrored",
+   "effect": "candle",
+   "speed": 100,
+   "colour": [
+    203.482,
+    31.637
+   ],
+   "transition": 122.55551965412185,
+   "brightness": 1,
+   "offset": 1,
+   "stop": false
+  },
+  "frames": [
+   "ab 00 01 03 3d 3f 1c 4b 01 ff"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     227.648,
+     47.703
+    ],
+    [
+     0.0,
+     100.0
+    ],
+    [
+     0.0,
+     50.0
+    ],
+    [
+     600.296,
+     100.0
+    ],
+    [
+     53.0,
+     25.414
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     100.0
+    ],
+    [
+     651.842,
+     100.0
+    ]
+   ],
+   "style": "linear",
+   "effect": "none",
+   "speed": 6,
+   "colour": [
+    229.361,
+    26.196
+   ],
+   "transition": 30,
+   "brightness": 0,
+   "offset": 1,
+   "stop": true
+  },
+  "frames": [
+   "20 00 00",
+   "51 01 01 2c 01 1c 80 00 00 00 41 bf 5c 6b 0b 61 f4 62 0c 17 58 78 07 e7 65 41 bf 5c 6a 87 29 b0 c4 3d 40 00"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     360.0,
+     100.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     360.0,
+     0.0
+    ],
+    [
+     121.0,
+     0.0
+    ],
+    [
+     12.0,
+     100.0
+    ],
+    [
+     210.0,
+     25.683
+    ]
+   ],
+   "style": "scattered",
+   "effect": "none",
+   "speed": 6,
+   "colour": [
+    71.846,
+    91.845
+   ],
+   "transition": 0.4,
+   "brightness": 22.2923547205809,
+   "offset": 12656,
+   "stop": false
+  },
+  "frames": [
+   "53 01 01 39 04 00 16 60 02 00 00 07 e7 65 07 e7 65 e8 ee 60 bb 75 5a 41 bf 5c 07 e7 65 30 00"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     0.0,
+     50.0
+    ],
+    [
+     0.0,
+     103.012
+    ],
+    [
+     133.0,
+     100.0
+    ],
+    [
+     360.0,
+     100.0
+    ],
+    [
+     314.204,
+     0.0
+    ]
+   ],
+   "style": "scattered",
+   "effect": "none",
+   "speed": 0,
+   "colour": null,
+   "transition": 0,
+   "brightness": 1,
+   "offset": 2,
+   "stop": true
+  },
+  "frames": [
+   "20 00 00",
+   "53 01 01 03 00 00 13 50 02 00 00 b7 93 dc 41 bf 5c 07 e7 65 6b 0b 61 41 bf 5c 28 00"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     360.0,
+     100.0
+    ],
+    [
+     360.0,
+     50.0
+    ],
+    [
+     0.0,
+     41.699
+    ],
+    [
+     360.0,
+     100.0
+    ],
+    [
+     226.0,
+     0.0
+    ]
+   ],
+   "style": "mirrored",
+   "effect": "candle",
+   "speed": 28.378640499302744,
+   "colour": null,
+   "transition": 0.4,
+   "brightness": 0,
+   "offset": 0,
+   "stop": true
+  },
+  "frames": [
+   "a1 00 01 01 48"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     360.0,
+     0.0
+    ],
+    [
+     360.0,
+     0.0
+    ],
+    [
+     472.362,
+     0.0
+    ],
+    [
+     360.0,
+     0.0
+    ],
+    [
+     360.0,
+     50.0
+    ],
+    [
+     0.0,
+     50.0
+    ],
+    [
+     360.0,
+     50.0
+    ],
+    [
+     360.0,
+     0.0
+    ]
+   ],
+   "style": "mirrored",
+   "effect": "sparkle",
+   "speed": 100,
+   "colour": [
+    174.455,
+    23.925
+   ],
+   "transition": 1,
+   "brightness": 1,
+   "offset": 0,
+   "stop": true
+  },
+  "frames": [
+   "ab 00 01 03 1e 43 43 57 0a ff"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     355.0,
+     76.238
+    ],
+    [
+     360.0,
+     0.0
+    ],
+    [
+     599.682,
+     50.0
+    ]
+   ],
+   "style": "scattered",
+   "effect": "none",
+   "speed": 20,
+   "colour": [
+    271.251,
+    85.345
+   ],
+   "transition": 322.9323405661389,
+   "brightness": 100,
+   "offset": 14453,
+   "stop": true
+  },
+  "frames": [
+   "20 00 00",
+   "53 01 01 fe 9d 0c 0d 30 02 00 00 9e 44 31 ce 7d 5b 07 e7 65 18 00"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     360.0,
+     50.0
+    ],
+    [
+     239.0,
+     107.783
+    ],
+    [
+     652.989,
+     50.0
+    ],
+    [
+     236.0,
+     50.0
+    ],
+    [
+     0.0,
+     50.0
+    ]
+   ],
+   "style": "scattered",
+   "effect": "glisten",
+   "speed": 0,
+   "colour": null,
+   "transition": 1,
+   "brightness": 0,
+   "offset": 0,
+   "stop": true
+  },
+  "frames": [
+   "a1 00 01 0c 00"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     10.0,
+     50.0
+    ],
+    [
+     288.0,
+     100.0
+    ],
+    [
+     552.167,
+     0.0
+    ],
+    [
+     694.599,
+     50.0
+    ]
+   ],
+   "style": "scattered",
+   "effect": "prism",
+   "speed": 7.599647784305996,
+   "colour": [
+    299.006,
+    24.285
+   ],
+   "transition": 1800,
+   "brightness": 100,
+   "offset": 2,
+   "stop": false
+  },
+  "frames": [
+   "ab 00 01 fe 71 58 2d 43 03 13"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     0.0,
+     50.0
+    ],
+    [
+     360.0,
+     50.0
+    ],
+    [
+     222.0,
+     100.0
+    ],
+    [
+     360.0,
+     100.0
+    ],
+    [
+     232.059,
+     50.0
+    ],
+    [
+     360.0,
+     50.0
+    ]
+   ],
+   "style": "scattered",
+   "effect": "fireplace",
+   "speed": 20,
+   "colour": [
+    287.22,
+    34.034
+   ],
+   "transition": 1800,
+   "brightness": 0,
+   "offset": 15817,
+   "stop": false
+  },
+  "frames": [
+   "a9 00 01 64 55 f0 3b 02 33"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     360.0,
+     50.0
+    ],
+    [
+     322.686,
+     50.0
+    ],
+    [
+     0.0,
+     100.0
+    ],
+    [
+     0.0,
+     50.0
+    ],
+    [
+     128.0,
+     0.0
+    ],
+    [
+     274.0,
+     50.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     184.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "style": "mirrored",
+   "effect": "underwater",
+   "speed": 0,
+   "colour": [
+    206.663,
+    46.94
+   ],
+   "transition": 0,
+   "brightness": 60,
+   "offset": 0,
+   "stop": false
+  },
+  "frames": [
+   "ab 00 01 98 55 36 e8 42 0e 00"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     53.339,
+     100.0
+    ],
+    [
+     61.33,
+     50.0
+    ],
+    [
+     316.0,
+     50.0
+    ],
+    [
+     0.0,
+     50.0
+    ],
+    [
+     219.874,
+     65.108
+    ],
+    [
+     106.0,
+     25.434
+    ],
+    [
+     113.081,
+     50.0
+    ],
+    [
+     360.0,
+     0.0
+    ]
+   ],
+   "style": "scattered",
+   "effect": "sparkle",
+   "speed": 50,
+   "colour": [
+    25.625,
+    23.342
+   ],
+   "transition": 472.6968159880388,
+   "brightness": 0,
+   "offset": 0,
+   "stop": true
+  },
+  "frames": [
+   "a9 00 01 5b 62 2a 5a 0a 7f"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     654.056,
+     100.0
+    ],
+    [
+     0.0,
+     50.0
+    ],
+    [
+     360.0,
+     50.0
+    ]
+   ],
+   "style": "scattered",
+   "effect": "candle",
+   "speed": 50,
+   "colour": null,
+   "transition": 54.79613197859112,
+   "brightness": 100,
+   "offset": 0,
+   "stop": false
+  },
+  "frames": [
+   "a3 00 01 fe 01 7f"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     360.0,
+     50.0
+    ]
+   ],
+   "style": "scattered",
+   "effect": "fireplace",
+   "speed": 50,
+   "colour": null,
+   "transition": 30,
+   "brightness": 33.3308393665092,
+   "offset": 1,
+   "stop": false
+  },
+  "frames": [
+   "a3 00 01 55 02 7f"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     360.0,
+     88.56
+    ],
+    [
+     0.0,
+     50.0
+    ],
+    [
+     360.0,
+     0.0
+    ],
+    [
+     360.0,
+     66.922
+    ],
+    [
+     281.0,
+     50.0
+    ],
+    [
+     634.21,
+     0.0
+    ],
+    [
+     511.044,
+     58.509
+    ]
+   ],
+   "style": "linear",
+   "effect": "candle",
+   "speed": 0,
+   "colour": [
+    233.175,
+    15.397
+   ],
+   "transition": 1,
+   "brightness": 60,
+   "offset": 1,
+   "stop": false
+  },
+  "frames": [
+   "ab 00 01 98 e8 4a 42 4a 01 00"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     97.0,
+     100.0
+    ],
+    [
+     0.0,
+     100.0
+    ],
+    [
+     0.0,
+     50.0
+    ],
+    [
+     360.0,
+     50.0
+    ],
+    [
+     164.0,
+     0.0
+    ],
+    [
+     360.0,
+     50.0
+    ],
+    [
+     360.0,
+     0.0
+    ],
+    [
+     18.0,
+     100.0
+    ],
+    [
+     626.184,
+     50.0
+    ]
+   ],
+   "style": "linear",
+   "effect": "fireplace",
+   "speed": 40.99786197463644,
+   "colour": [
+    349.184,
+    7.483
+   ],
+   "transition": 203.13674043085902,
+   "brightness": 0,
+   "offset": 21532,
+   "stop": false
+  },
+  "frames": [
+   "a9 00 01 76 57 e6 52 02 69"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     628.116,
+     100.0
+    ],
+    [
+     360.0,
+     107.509
+    ],
+    [
+     0.0,
+     98.894
+    ],
+    [
+     0.0,
+     50.0
+    ],
+    [
+     360.0,
+     0.0
+    ],
+    [
+     360.0,
+     0.0
+    ],
+    [
+     298.0,
+     100.0
+    ],
+    [
+     330.891,
+     50.0
+    ]
+   ],
+   "style": "scattered",
+   "effect": "enchant",
+   "speed": 0,
+   "colour": [
+    159.023,
+    34.557
+   ],
+   "transition": 30,
+   "brightness": 60,
+   "offset": 1,
+   "stop": false
+  },
+  "frames": [
+   "ab 00 01 98 31 3f b0 60 11 00"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     0.0,
+     100.0
+    ],
+    [
+     360.0,
+     26.565
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     180.0,
+     100.0
+    ],
+    [
+     337.0,
+     67.249
+    ],
+    [
+     222.432,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     100.0
+    ]
+   ],
+   "style": "linear",
+   "effect": "sparkle",
+   "speed": 50,
+   "colour": [
+    348.258,
+    29.514
+   ],
+   "transition": 30,
+   "brightness": 0,
+   "offset": 1,
+   "stop": false
+  },
+  "frames": [
+   "a9 00 01 11 69 67 4e 0a 7f"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     263.358,
+     25.413
+    ],
+    [
+     0.0,
+     100.0
+    ],
+    [
+     360.0,
+     100.0
+    ],
+    [
+     658.984,
+     50.0
+    ],
+    [
+     360.0,
+     8.418
+    ],
+    [
+     360.0,
+     0.0
+    ],
+    [
+     360.0,
+     50.0
+    ],
+    [
+     360.0,
+     50.0
+    ],
+    [
+     443.27,
+     0.0
+    ]
+   ],
+   "style": "scattered",
+   "effect": "underwater",
+   "speed": 20,
+   "colour": [
+    35.768,
+    68.568
+   ],
+   "transition": 1,
+   "brightness": 0,
+   "offset": 0,
+   "stop": true
+  },
+  "frames": [
+   "a9 00 01 6c 82 bf 69 0e 33"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     170.0,
+     0.0
+    ]
+   ],
+   "style": "linear",
+   "effect": "cosmos",
+   "speed": 6,
+   "colour": null,
+   "transition": 1800,
+   "brightness": 0,
+   "offset": 2,
+   "stop": true
+  },
+  "frames": [
+   "a1 00 01 0f 0f"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     13.0,
+     0.0
+    ],
+    [
+     8.0,
+     0.0
+    ]
+   ],
+   "style": "mirrored",
+   "effect": "glisten",
+   "speed": 52.60855265978671,
+   "colour": [
+    22.881,
+    44.828
+   ],
+   "transition": 0,
+   "brightness": 0,
+   "offset": 0,
+   "stop": false
+  },
+  "frames": [
+   "a9 00 01 fe 75 49 5d 0c 86"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     463.205,
+     50.0
+    ],
+    [
+     360.0,
+     50.0
+    ],
+    [
+     0.0,
+     64.954
+    ],
+    [
+     0.0,
+     100.0
+    ],
+    [
+     360.0,
+     6.406
+    ],
+    [
+     333.0,
+     0.0
+    ],
+    [
+     360.0,
+     42.839
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "style": "mirrored",
+   "effect": "underwater",
+   "speed": 0,
+   "colour": [
+    33.563,
+    9.656
+   ],
+   "transition": 1800,
+   "brightness": 100,
+   "offset": 2,
+   "stop": true
+  },
+  "frames": [
+   "ab 00 01 fe 2a 58 a1 57 0e 00"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     360.0,
+     94.831
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     246.0,
+     100.0
+    ],
+    [
+     608.669,
+     0.0
+    ],
+    [
+     581.199,
+     100.0
+    ],
+    [
+     0.0,
+     100.0
+    ],
+    [
+     360.0,
+     3.002
+    ]
+   ],
+   "style": "linear",
+   "effect": "cosmos",
+   "speed": 50,
+   "colour": [
+    163.312,
+    15.741
+   ],
+   "transition": 1800,
+   "brightness": 0,
+   "offset": 1,
+   "stop": true
+  },
+  "frames": [
+   "a9 00 01 79 49 62 58 0f 7f"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     360.0,
+     50.0
+    ],
+    [
+     298.212,
+     34.695
+    ]
+   ],
+   "style": "scattered",
+   "effect": "enchant",
+   "speed": 50,
+   "colour": null,
+   "transition": 1800,
+   "brightness": 0,
+   "offset": 1,
+   "stop": true
+  },
+  "frames": [
+   "a1 00 01 11 7f"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     208.402,
+     50.0
+    ],
+    [
+     194.0,
+     100.0
+    ],
+    [
+     360.0,
+     -2.845
+    ],
+    [
+     360.0,
+     50.0
+    ],
+    [
+     208.451,
+     0.0
+    ]
+   ],
+   "style": "mirrored",
+   "effect": "underwater",
+   "speed": 20,
+   "colour": null,
+   "transition": 30,
+   "brightness": 60,
+   "offset": 2,
+   "stop": true
+  },
+  "frames": [
+   "a3 00 01 98 0e 33"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     560.965,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     547.355,
+     50.0
+    ],
+    [
+     360.0,
+     100.0
+    ],
+    [
+     0.0,
+     12.36
+    ]
+   ],
+   "style": "scattered",
+   "effect": "underwater",
+   "speed": 20,
+   "colour": null,
+   "transition": 30,
+   "brightness": 1,
+   "offset": 0,
+   "stop": true
+  },
+  "frames": [
+   "a3 00 01 03 0e 33"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     276.827,
+     0.0
+    ],
+    [
+     243.0,
+     50.0
+    ],
+    [
+     74.521,
+     0.0
+    ],
+    [
+     360.0,
+     0.0
+    ],
+    [
+     360.0,
+     100.0
+    ],
+    [
+     0.0,
+     2.58
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     298.0,
+     100.0
+    ],
+    [
+     360.0,
+     9.829
+    ]
+   ],
+   "style": "scattered",
+   "effect": "cosmos",
+   "speed": 20,
+   "colour": null,
+   "transition": 30,
+   "brightness": 0,
+   "offset": 2,
+   "stop": true
+  },
+  "frames": [
+   "a1 00 01 0f 33"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     248.0,
+     0.0
+    ],
+    [
+     111.561,
+     53.384
+    ],
+    [
+     316.0,
+     0.0
+    ],
+    [
+     354.0,
+     77.936
+    ]
+   ],
+   "style": "scattered",
+   "effect": "opal",
+   "speed": 6,
+   "colour": [
+    349.052,
+    61.06
+   ],
+   "transition": 0.4,
+   "brightness": 60,
+   "offset": 2,
+   "stop": false
+  },
+  "frames": [
+   "ab 00 01 98 9f 8b 72 49 0b 0f"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     360.0,
+     0.0
+    ],
+    [
+     0.0,
+     50.0
+    ],
+    [
+     629.364,
+     76.811
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     46.0,
+     100.0
+    ],
+    [
+     669.94,
+     100.0
+    ],
+    [
+     0.0,
+     100.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "style": "linear",
+   "effect": "sparkle",
+   "speed": 50,
+   "colour": [
+    250.586,
+    13.879
+   ],
+   "transition": 0,
+   "brightness": 0,
+   "offset": 1,
+   "stop": true
+  },
+  "frames": [
+   "a9 00 01 d9 4d 25 4a 0a 7f"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     360.0,
+     100.0
+    ],
+    [
+     171.101,
+     50.0
+    ],
+    [
+     45.221,
+     0.0
+    ],
+    [
+     360.0,
+     100.0
+    ],
+    [
+     213.0,
+     71.403
+    ],
+    [
+     376.909,
+     104.641
+    ],
+    [
+     281.127,
+     100.0
+    ],
+    [
+     0.0,
+     100.0
+    ],
+    [
+     173.611,
+     100.0
+    ]
+   ],
+   "style": "linear",
+   "effect": "none",
+   "speed": 20,
+   "colour": [
+    292.863,
+    17.509
+   ],
+   "transition": 30,
+   "brightness": 0,
+   "offset": 4135,
+   "stop": true
+  },
+  "frames": [
+   "20 00 00",
+   "51 01 01 2c 01 1f 90 00 00 00 9a f3 38 98 ae 64 11 b6 20 41 bf 5c 58 f3 77 41 bf 5c 7b 54 71 07 e7 65 41 bf 5c 48 00"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     145.146,
+     100.0
+    ],
+    [
+     360.0,
+     0.0
+    ],
+    [
+     0.0,
+     100.0
+    ],
+    [
+     360.0,
+     50.0
+    ],
+    [
+     360.0,
+     100.0
+    ]
+   ],
+   "style": "mirrored",
+   "effect": "sparkle",
+   "speed": 80.11480874017738,
+   "colour": null,
+   "transition": 1,
+   "brightness": 1,
+   "offset": 2,
+   "stop": false
+  },
+  "frames": [
+   "a3 00 01 03 0a cc"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     218.0,
+     100.0
+    ],
+    [
+     360.0,
+     26.574
+    ],
+    [
+     360.0,
+     0.0
+    ],
+    [
+     360.0,
+     -0.998
+    ],
+    [
+     0.0,
+     36.647
+    ],
+    [
+     360.0,
+     100.0
+    ],
+    [
+     39.0,
+     50.0
+    ],
+    [
+     142.0,
+     105.46
+    ]
+   ],
+   "style": "mirrored",
+   "effect": "fireplace",
+   "speed": 50,
+   "colour": [
+    328.875,
+    11.776
+   ],
+   "transition": 0.4,
+   "brightness": 1,
+   "offset": 45480,
+   "stop": true
+  },
+  "frames": [
+   "ab 00 01 03 79 58 7a 4f 02 7f"
+  ]
+ },
+ {
+  "in": {
+   "colours": [
+    [
+     360.0,
+     50.0
+    ],
+    [
+     0.0,
+     71.802
+    ]
+   ],
+   "style": "mirrored",
+   "effect": "cosmos",
+   "speed": 20,
+   "colour": null,
+   "transition": 1800,
+   "brightness": 0,
+   "offset": 1,
+   "stop": false
+  },
+  "frames": [
+   "a1 00 01 0f 33"
+  ]
+ }
+]

@@ -1,0 +1,20 @@
+{
+  "entity": {
+    "select": {
+      "effect": {"default": "mdi:creation"},
+      "gradient_style": {"default": "mdi:gradient-horizontal"},
+      "palette": {"default": "mdi:palette"}
+    },
+    "number": {"effect_speed": {"default": "mdi:speedometer"}},
+    "sensor": {"colors": {"default": "mdi:string-lights"}}
+  },
+  "services": {
+    "set_colors": {"service": "mdi:palette-swatch"},
+    "set_effect": {"service": "mdi:creation"},
+    "apply_palette": {"service": "mdi:palette"},
+    "save_palette": {"service": "mdi:content-save"},
+    "rename_palette": {"service": "mdi:rename"},
+    "delete_palette": {"service": "mdi:delete"},
+    "surprise": {"service": "mdi:shuffle-variant"}
+  }
+}

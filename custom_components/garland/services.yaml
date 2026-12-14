@@ -1,0 +1,125 @@
+set_colors:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          multiple: true
+    colors:
+      required: true
+      example: '["#ff0000", "#ffaa00", "#00ff00", "#0066ff", "#aa00ff"]'
+      selector:
+        object:
+    style:
+      selector:
+        select:
+          translation_key: gradient_style
+          options: [linear, scattered, mirrored]
+    transition:
+      selector:
+        number:
+          min: 0
+          max: 6553
+          step: 0.1
+          unit_of_measurement: s
+          mode: box
+    brightness:
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+    keep_effect:
+      default: false
+      selector:
+        boolean:
+set_effect:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          multiple: true
+    effect:
+      required: true
+      selector:
+        select:
+          translation_key: effect
+          options: [none, slow_rotate, candle, fireplace, sparkle, glisten, opal, prism, underwater, cosmos, sunbeam, enchant]
+    speed:
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: "%"
+    color:
+      example: "#ffaa00"
+      selector:
+        text:
+    brightness:
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+apply_palette:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          multiple: true
+    palette:
+      required: true
+      example: Rainbow
+      selector:
+        text:
+    keep_effect:
+      default: false
+      selector:
+        boolean:
+save_palette:
+  fields:
+    entity_id:
+      selector:
+        entity:
+          multiple: false
+    name:
+      required: true
+      selector:
+        text:
+    colors:
+      selector:
+        object:
+    icon:
+      selector:
+        icon:
+rename_palette:
+  fields:
+    palette:
+      required: true
+      selector:
+        text:
+    new_name:
+      required: true
+      selector:
+        text:
+delete_palette:
+  fields:
+    palette:
+      required: true
+      selector:
+        text:
+surprise:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          multiple: true
+    brightness:
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"

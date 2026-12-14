@@ -1,0 +1,222 @@
+"""Setup, entities, actions and what gets sent to the lamp."""
+from __future__ import annotations
+
+import asyncio
+
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from homeassistant import config_entries
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import entity_registry as er
+
+from custom_components.garland import protocol as P
+from custom_components.garland.const import DOMAIN
+
+from .conftest import IEEE, LIGHT
+
+PREFIX = "kerstboom"
+
+
+async def settle(hass: HomeAssistant) -> None:
+    await asyncio.sleep(0.05)
+    await hass.async_block_till_done()
+
+
+def sent(calls) -> list[str]:
+    return [c.data["params"]["data"] for c in calls]
+
+
+async def setup_garland(hass: HomeAssistant, light) -> MockConfigEntry:
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=IEEE, data={"light": light.id}, title="Kerstboom")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await settle(hass)
+    return entry
+
+
+async def test_config_flow(hass: HomeAssistant, light, zha_calls) -> None:
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert result["type"] is FlowResultType.FORM
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"light": LIGHT})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {"light": light.id}  # stored by registry id
+    assert result["result"].unique_id == IEEE
+    await settle(hass)
+    # a second time for the same lamp is refused
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"light": LIGHT})
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
+
+
+async def test_config_flow_needs_zha(hass: HomeAssistant, light) -> None:
+    hass.states.async_set("light.other", "on")
+    er.async_get(hass).async_get_or_create("light", "hue", "x", suggested_object_id="other")
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"light": "light.other"})
+    assert result["type"] is FlowResultType.FORM and result["errors"] == {"light": "not_zha"}
+
+
+async def test_entities_on_the_lamps_device(hass: HomeAssistant, light, zha_calls) -> None:
+    await setup_garland(hass, light)
+    ents = er.async_get(hass)
+    ids = {e.entity_id for e in ents.entities.values() if e.platform == DOMAIN}
+    assert ids == {f"select.{PREFIX}_effect", f"select.{PREFIX}_gradient_style", f"select.{PREFIX}_palette",
+                   f"number.{PREFIX}_effect_speed", f"sensor.{PREFIX}_colours"}
+    for eid in ids:
+        assert ents.async_get(eid).device_id == light.device_id
+    assert hass.states.get(f"select.{PREFIX}_palette").state == "Rainbow"
+    assert "Christmas" in hass.states.get(f"select.{PREFIX}_palette").attributes["options"]
+    assert hass.states.get(f"sensor.{PREFIX}_colours").state.startswith("#ff0000,")
+    assert hass.states.get(f"number.{PREFIX}_effect_speed").state == "unknown"
+
+
+async def test_effect_then_colours(hass: HomeAssistant, light, zha_calls) -> None:
+    await setup_garland(hass, light)
+    zha_calls.clear()
+    await hass.services.async_call("select", "select_option",
+                                   {"entity_id": f"select.{PREFIX}_effect", "option": "candle"}, blocking=True)
+    await settle(hass)
+    assert sent(zha_calls) == [P.to_hex(P.effect_frame("candle", 50))]
+    call = zha_calls[0].data
+    assert (call["ieee"], call["endpoint_id"], call["cluster_id"], call["manufacturer"]) == (IEEE, 11, 0xFC03, 4107)
+
+    # speed of the running effect, via the number entity
+    zha_calls.clear()
+    await hass.services.async_call("number", "set_value", {"entity_id": f"number.{PREFIX}_effect_speed", "value": 10}, blocking=True)
+    await settle(hass)
+    assert sent(zha_calls) == [P.to_hex(P.effect_frame("candle", 10))]
+
+    # a palette chosen via the select (as a scene does) keeps the effect: nothing is sent
+    zha_calls.clear()
+    await hass.services.async_call("select", "select_option", {"entity_id": f"select.{PREFIX}_palette", "option": "Ice"}, blocking=True)
+    await settle(hass)
+    assert sent(zha_calls) == []
+    assert hass.states.get(f"select.{PREFIX}_effect").state == "candle"
+
+    # set_colors stops the effect: stop frame + the new colours
+    zha_calls.clear()
+    await hass.services.async_call(DOMAIN, "set_colors", {"entity_id": LIGHT, "colors": ["#ff0000", [120, 100]]}, blocking=True)
+    await settle(hass)
+    assert sent(zha_calls) == [P.to_hex(P.STOP_FRAME), P.to_hex(P.gradient_frame([[0, 100], [120, 100]]))]
+    assert hass.states.get(f"select.{PREFIX}_effect").state == "none"
+    assert hass.states.get(f"select.{PREFIX}_palette").state == "unknown"
+
+
+async def test_effect_colour_and_memory(hass: HomeAssistant, light, zha_calls) -> None:
+    await setup_garland(hass, light)
+    await hass.services.async_call(DOMAIN, "set_effect", {"entity_id": f"sensor.{PREFIX}_colours", "effect": "opal",
+                                                         "speed": 20, "color": "#ffaa00"}, blocking=True)
+    await settle(hass)
+    hs = [40.0, 100.0]
+    assert sent(zha_calls)[-1] == P.to_hex(P.effect_frame("opal", 20, hs))
+    # candle has no colour of its own: a colour is ignored, speed remembered per effect
+    await hass.services.async_call(DOMAIN, "set_effect", {"entity_id": LIGHT, "effect": "candle", "color": "#00ff00"}, blocking=True)
+    await hass.services.async_call(DOMAIN, "set_effect", {"entity_id": LIGHT, "effect": "opal"}, blocking=True)
+    await settle(hass)
+    assert sent(zha_calls)[-1] == P.to_hex(P.effect_frame("opal", 20, hs))
+    attrs = hass.states.get(f"sensor.{PREFIX}_colours").attributes
+    assert attrs["effect_settings"]["candle"]["color"] is None and attrs["effect_settings"]["opal"]["speed"] == 20
+
+
+async def test_nothing_sent_while_off_and_resend_on(hass: HomeAssistant, light, zha_calls) -> None:
+    await setup_garland(hass, light)
+    hass.states.async_set(LIGHT, "off")
+    zha_calls.clear()
+    await hass.services.async_call(DOMAIN, "apply_palette", {"entity_id": LIGHT, "palette": "Warm"}, blocking=True)
+    await settle(hass)
+    assert sent(zha_calls) == []
+    hass.states.async_set(LIGHT, "on")
+    await settle(hass)
+    warm = [[20, 90], [32, 75], [12, 95], [38, 55], [26, 85]]
+    assert sent(zha_calls) == [P.to_hex(P.STOP_FRAME), P.to_hex(P.gradient_frame(warm))]
+
+
+async def test_slow_rotate_first_step(hass: HomeAssistant, light, zha_calls) -> None:
+    entry = await setup_garland(hass, light)
+    zha_calls.clear()
+    await hass.services.async_call(DOMAIN, "set_effect", {"entity_id": LIGHT, "effect": "slow_rotate", "speed": 100}, blocking=True)
+    await settle(hass)
+    frames = sent(zha_calls)
+    assert frames[0] == P.to_hex(P.STOP_FRAME)
+    decoded = bytes.fromhex(frames[1].replace(" ", ""))
+    assert decoded[3] | decoded[4] << 8 == 120  # fade = 12 s step, in 100 ms units
+    assert entry.runtime_data._rotate_task is not None
+    hass.states.async_set(LIGHT, "off")
+    await settle(hass)
+    assert entry.runtime_data._rotate_task is None
+
+
+async def test_palettes(hass: HomeAssistant, light, zha_calls) -> None:
+    await setup_garland(hass, light)
+    await hass.services.async_call(DOMAIN, "set_colors", {"entity_id": LIGHT, "colors": ["#ff0000"] * 5}, blocking=True)
+    await hass.services.async_call(DOMAIN, "save_palette", {"entity_id": LIGHT, "name": " All  red ", "icon": "mdi:fire"}, blocking=True)
+    await settle(hass)
+    pal = hass.states.get(f"select.{PREFIX}_palette")
+    assert pal.state == "All red" and "All red" in pal.attributes["options"]
+    await hass.services.async_call(DOMAIN, "rename_palette", {"palette": "All red", "new_name": "Red"}, blocking=True)
+    await settle(hass)
+    assert hass.states.get(f"select.{PREFIX}_palette").state == "Red"
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "rename_palette", {"palette": "Red", "new_name": "Ice"}, blocking=True)
+    await hass.services.async_call(DOMAIN, "delete_palette", {"palette": "Red"}, blocking=True)
+    await settle(hass)
+    pal = hass.states.get(f"select.{PREFIX}_palette")
+    assert pal.state == "unknown" and "Red" not in pal.attributes["options"]
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "apply_palette", {"entity_id": LIGHT, "palette": "Nope"}, blocking=True)
+
+
+async def test_surprise(hass: HomeAssistant, light, zha_calls) -> None:
+    await setup_garland(hass, light)
+    resp = await hass.services.async_call(DOMAIN, "surprise", {"entity_id": LIGHT}, blocking=True, return_response=True)
+    show = resp[LIGHT]
+    assert show["effect"] in ["candle", "opal", "glisten", "underwater", "cosmos", "sparkle"]
+    assert 6 <= show["speed"] <= 20 and show["palette"] != "Rainbow"
+    await settle(hass)
+    assert hass.states.get(f"select.{PREFIX}_effect").state == show["effect"]
+
+
+async def test_state_survives_restart_and_light_rename(hass: HomeAssistant, light, zha_calls) -> None:
+    entry = await setup_garland(hass, light)
+    await hass.services.async_call(DOMAIN, "set_effect", {"entity_id": LIGHT, "effect": "cosmos", "speed": 33}, blocking=True)
+    await settle(hass)
+    # the light gets a new entity ID (e.g. by a rename script): Garland follows it
+    er.async_get(hass).async_update_entity(LIGHT, new_entity_id="light.boom")
+    hass.states.async_set("light.boom", "on")
+    await settle(hass)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.light_id == "light.boom"
+    assert hass.states.get(f"select.{PREFIX}_effect").state == "cosmos"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await settle(hass)
+    assert hass.states.get(f"number.{PREFIX}_effect_speed").state == "33.0"
+
+
+async def test_unknown_target(hass: HomeAssistant, light, zha_calls) -> None:
+    await setup_garland(hass, light)
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "set_effect", {"entity_id": "light.nope", "effect": "candle"}, blocking=True)
+
+
+async def test_card_is_served(hass: HomeAssistant, hass_client) -> None:
+    """The card and its pictures are served under /garland, and added to the frontend with a version."""
+    from unittest.mock import patch
+
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.garland import _register_card
+
+    assert await async_setup_component(hass, "http", {})
+    with patch("homeassistant.components.frontend.add_extra_js_url") as add:
+        await _register_card(hass)
+    url = add.call_args[0][1]
+    assert url.startswith("/garland/garland-card.js?v=")
+    client = await hass_client()
+    resp = await client.get("/garland/garland-card.js")
+    assert resp.status == 200 and "customElements.define(\"garland-card\"" in await resp.text()
+    for key in ["slow_rotate", "candle", "fireplace", "sparkle", "glisten", "opal", "prism", "underwater", "cosmos", "sunbeam", "enchant"]:
+        assert (await client.get(f"/garland/images/{key}.jpg")).status == 200

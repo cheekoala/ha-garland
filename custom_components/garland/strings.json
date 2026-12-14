@@ -1,0 +1,242 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a string light",
+        "description": "Pick the Hue Festavia string light you paired with ZHA. Garland adds effects, palettes and slow colour drift to it.",
+        "data": {
+          "light": "String light"
+        }
+      }
+    },
+    "error": {
+      "not_zha": "This light isn't a ZHA device."
+    },
+    "abort": {
+      "already_configured": "This string light already has Garland."
+    }
+  },
+  "entity": {
+    "select": {
+      "effect": {
+        "name": "Effect",
+        "state": {
+          "none": "None",
+          "slow_rotate": "Slow drift",
+          "candle": "Candle",
+          "fireplace": "Fireplace",
+          "sparkle": "Sparkle",
+          "glisten": "Glisten",
+          "opal": "Opal",
+          "prism": "Prism",
+          "underwater": "Underwater",
+          "cosmos": "Cosmos",
+          "sunbeam": "Sunbeam",
+          "enchant": "Enchant"
+        }
+      },
+      "gradient_style": {
+        "name": "Gradient style",
+        "state": {
+          "linear": "Linear",
+          "scattered": "Scattered",
+          "mirrored": "Mirrored"
+        }
+      },
+      "palette": {
+        "name": "Palette"
+      }
+    },
+    "number": {
+      "effect_speed": {
+        "name": "Effect speed"
+      }
+    },
+    "sensor": {
+      "colors": {
+        "name": "Colours"
+      }
+    }
+  },
+  "selector": {
+    "effect": {
+      "options": {
+        "none": "None",
+        "slow_rotate": "Slow drift",
+        "candle": "Candle",
+        "fireplace": "Fireplace",
+        "sparkle": "Sparkle",
+        "glisten": "Glisten",
+        "opal": "Opal",
+        "prism": "Prism",
+        "underwater": "Underwater",
+        "cosmos": "Cosmos",
+        "sunbeam": "Sunbeam",
+        "enchant": "Enchant"
+      }
+    },
+    "gradient_style": {
+      "options": {
+        "linear": "Linear",
+        "scattered": "Scattered",
+        "mirrored": "Mirrored"
+      }
+    }
+  },
+  "exceptions": {
+    "palette_not_found": {
+      "message": "There's no palette called '{name}'."
+    },
+    "palette_exists": {
+      "message": "There's already a palette called '{name}'."
+    },
+    "palette_name_empty": {
+      "message": "A palette needs a name."
+    },
+    "no_effect": {
+      "message": "No effect is running."
+    },
+    "no_garland": {
+      "message": "No Garland found for {entities}."
+    },
+    "colors_or_entity": {
+      "message": "Give colours, or a Garland to take the current colours from."
+    }
+  },
+  "services": {
+    "set_colors": {
+      "name": "Set colours",
+      "description": "Shows up to nine colours along the string. A running lamp effect stops, unless you keep it.",
+      "fields": {
+        "entity_id": {
+          "name": "Garland",
+          "description": "The string light, or any Garland entity of it."
+        },
+        "colors": {
+          "name": "Colours",
+          "description": "Hex codes, [hue, saturation] or [r, g, b], one per segment."
+        },
+        "style": {
+          "name": "Gradient style",
+          "description": "How the colours spread over the string."
+        },
+        "transition": {
+          "name": "Transition",
+          "description": "Fade time in seconds."
+        },
+        "brightness": {
+          "name": "Brightness",
+          "description": "Optional brightness to set at the same time."
+        },
+        "keep_effect": {
+          "name": "Keep effect",
+          "description": "Don't stop a running lamp effect; the colours show once it stops."
+        }
+      }
+    },
+    "set_effect": {
+      "name": "Set effect",
+      "description": "Starts an effect, or 'none' to go back to your colours. Speed and colour are remembered per effect.",
+      "fields": {
+        "entity_id": {
+          "name": "Garland",
+          "description": "The string light, or any Garland entity of it."
+        },
+        "effect": {
+          "name": "Effect",
+          "description": "The effect to show."
+        },
+        "speed": {
+          "name": "Speed",
+          "description": "0 to 100%. Slow drift: 0% is 30 minutes per step, 100% is 12 seconds."
+        },
+        "color": {
+          "name": "Colour",
+          "description": "Your own colour for the effect (hex), or 'default'."
+        },
+        "brightness": {
+          "name": "Brightness",
+          "description": "Optional brightness to set at the same time."
+        }
+      }
+    },
+    "apply_palette": {
+      "name": "Apply palette",
+      "description": "Shows a saved palette.",
+      "fields": {
+        "entity_id": {
+          "name": "Garland",
+          "description": "The string light, or any Garland entity of it."
+        },
+        "palette": {
+          "name": "Palette",
+          "description": "Name of a saved palette."
+        },
+        "keep_effect": {
+          "name": "Keep effect",
+          "description": "Don't stop a running lamp effect."
+        }
+      }
+    },
+    "save_palette": {
+      "name": "Save palette",
+      "description": "Saves colours as a named palette (overwrites one with the same name).",
+      "fields": {
+        "entity_id": {
+          "name": "Garland",
+          "description": "Take the colours this string shows now."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name of the palette."
+        },
+        "colors": {
+          "name": "Colours",
+          "description": "Colours, if not taken from a string."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "Icon shown on the palette."
+        }
+      }
+    },
+    "rename_palette": {
+      "name": "Rename palette",
+      "description": "Gives a saved palette a new name.",
+      "fields": {
+        "palette": {
+          "name": "Palette",
+          "description": "Current name."
+        },
+        "new_name": {
+          "name": "New name",
+          "description": "New name."
+        }
+      }
+    },
+    "delete_palette": {
+      "name": "Delete palette",
+      "description": "Deletes a saved palette.",
+      "fields": {
+        "palette": {
+          "name": "Palette",
+          "description": "Name of the palette."
+        }
+      }
+    },
+    "surprise": {
+      "name": "Surprise me",
+      "description": "A calm random show: another saved palette with a quiet effect at a low speed, sometimes in a colour from the palette.",
+      "fields": {
+        "entity_id": {
+          "name": "Garland",
+          "description": "The string light, or any Garland entity of it."
+        },
+        "brightness": {
+          "name": "Brightness",
+          "description": "Optional brightness to set at the same time."
+        }
+      }
+    }
+  }
+}
