@@ -85,10 +85,10 @@
   },
   "exceptions": {
     "palette_not_found": {
-      "message": "Er is geen palet met de naam '{name}'."
+      "message": "Er is geen palet met de naam {name}."
     },
     "palette_exists": {
-      "message": "Er is al een palet met de naam '{name}'."
+      "message": "Er is al een palet met de naam {name}."
     },
     "palette_name_empty": {
       "message": "Een palet heeft een naam nodig."

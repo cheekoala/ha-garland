@@ -1,8 +1,17 @@
 {
   "domain": "garland",
   "name": "Garland",
-  "after_dependencies": ["frontend", "http", "zha"],
-  "codeowners": ["@cheekoala"],
+  "after_dependencies": [
+    "frontend",
+    "http",
+    "zha"
+  ],
+  "categories": [
+    "lighting"
+  ],
+  "codeowners": [
+    "@cheekoala"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/cheekoala/ha-garland",
   "integration_type": "device",

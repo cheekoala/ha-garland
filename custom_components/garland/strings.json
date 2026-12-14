@@ -85,10 +85,10 @@
   },
   "exceptions": {
     "palette_not_found": {
-      "message": "There's no palette called '{name}'."
+      "message": "There's no palette called {name}."
     },
     "palette_exists": {
-      "message": "There's already a palette called '{name}'."
+      "message": "There's already a palette called {name}."
     },
     "palette_name_empty": {
       "message": "A palette needs a name."
