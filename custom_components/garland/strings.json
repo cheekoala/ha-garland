@@ -122,7 +122,7 @@
         },
         "transition": {
           "name": "Transition",
-          "description": "Fade time in seconds."
+          "description": "Fade time in seconds, up to 25.6."
         },
         "brightness": {
           "name": "Brightness",
@@ -148,7 +148,7 @@
         },
         "speed": {
           "name": "Speed",
-          "description": "0 to 100%. Slow drift: 0% is 30 minutes per step, 100% is 12 seconds."
+          "description": "0 to 100%, spread over the lamp's safe speed range. Slow drift: 0% is a step every 5 minutes, 100% every 12 seconds."
         },
         "color": {
           "name": "Colour",
@@ -226,7 +226,7 @@
     },
     "surprise": {
       "name": "Surprise me",
-      "description": "A calm random show: another saved palette with a quiet effect at a low speed, sometimes in a colour from the palette.",
+      "description": "A calm random show: another saved palette with a quiet effect at the slow end of its speed, sometimes in a colour from the palette.",
       "fields": {
         "entity_id": {
           "name": "Garland",

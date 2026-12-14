@@ -10,7 +10,7 @@ ordinary light, with one colour at a time. Garland adds what the Hue app has:
 - **up to five colours along the string**: linear, scattered or mirrored;
 - **the lamp's own effects**: candle, fireplace, sparkle, glisten, opal, prism, underwater, cosmos, sunbeam and enchant,
   each with its own speed and, where the effect supports it, your own colour;
-- **slow drift**: your colours slide along the string, as slowly as one step every 30 minutes;
+- **slow drift**: your colours slide along the string, from a step every 12 seconds to one every 5 minutes;
 - **saved palettes** that you can name, edit and delete;
 - **a card** with a colour wheel, palettes and effect tiles, in English and Dutch.
 
@@ -91,7 +91,7 @@ All actions take `entity_id`: the string light, or any of its Garland entities.
 
 | Action | What it does |
 |---|---|
-| `garland.set_colors` | Show 1 to 9 colours. Stops a running lamp effect, unless `keep_effect: true`. Optional: `style`, `transition`, `brightness` |
+| `garland.set_colors` | Show 1 to 9 colours. Stops a running lamp effect, unless `keep_effect: true`. Optional: `style`, `transition` (up to 25.6 s), `brightness` |
 | `garland.set_effect` | Start an effect, or `none`. Optional: `speed` (0 to 100), `color` (or `default`), `brightness` |
 | `garland.apply_palette` | Show a saved palette. Optional: `keep_effect` |
 | `garland.save_palette` | Save colours under a name. Give `colors`, or an `entity_id` to take what that string shows now. Optional: `icon` |
@@ -140,10 +140,13 @@ actions:
 - **Lamp effects** run inside the lamp, from a single command. While one runs, colour changes are remembered and shown
   once the effect stops.
 - **Changing colours** in the card or with `garland.set_colors` stops a lamp effect, just like the Hue app.
-- **Slow drift** runs in Home Assistant. Every step fades over exactly as long as the step lasts, so the colours keep
-  flowing: 0% is one step per 30 minutes, 100% is one step per 12 seconds. It stops when the light goes off and starts
-  again when it comes back on.
+- **Slow drift** runs in Home Assistant: 0% is one step every 5 minutes, 100% one step every 12 seconds. Each step fades
+  over at most 25.6 seconds and then holds. It stops when the light goes off and starts again when it comes back on.
+- **Speed** 0–100% is spread over the middle of the lamp's own speed range (10–90%). The very slowest settings misbehaved
+  on a real string, and at the fastest end animations start to break down, so neither end is used. 50% is the lamp's
+  usual middle speed.
 - **Speed** is remembered per effect, and so is an effect's own colour.
+- **Fades** are capped at 25.6 seconds. Longer fades are possible on paper, but they're unreliable on the lamp.
 
 ## Good to know
 

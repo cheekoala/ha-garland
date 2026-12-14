@@ -122,7 +122,7 @@
         },
         "transition": {
           "name": "Overgang",
-          "description": "Overgangstijd in seconden."
+          "description": "Overgangstijd in seconden, tot 25,6."
         },
         "brightness": {
           "name": "Helderheid",
@@ -148,7 +148,7 @@
         },
         "speed": {
           "name": "Snelheid",
-          "description": "0 tot 100%. Langzaam draaien: 0% is 30 minuten per stap, 100% is 12 seconden."
+          "description": "0 tot 100%, verdeeld over het veilige snelheidsbereik van de lamp. Langzaam draaien: 0% is elke 5 minuten een stap, 100% elke 12 seconden."
         },
         "color": {
           "name": "Kleur",
@@ -226,7 +226,7 @@
     },
     "surprise": {
       "name": "Verras me",
-      "description": "Een rustige willekeurige show: een ander opgeslagen palet met een kalm effect op lage snelheid, soms in een kleur uit het palet.",
+      "description": "Een rustige willekeurige show: een ander opgeslagen palet met een kalm effect aan de langzame kant, soms in een kleur uit het palet.",
       "fields": {
         "entity_id": {
           "name": "Garland",

@@ -32,6 +32,15 @@ EFFECT_CODES: dict[str, int] = {
 STYLE_CODES: dict[str, int] = {"linear": 0, "scattered": 2, "mirrored": 4}
 STOP_FRAME = bytes([0x20, 0x00, 0x00])
 MAX_COLOURS = 9
+# Speed: 0-100% is spread over the middle of the lamp's 0-255 range (10-90%). The very slow end
+# misbehaved on a real string, and at the fast end animations start to break down; 50% = 128.
+SPEED_MIN_BYTE = 26
+SPEED_MAX_BYTE = 230
+# Fades: the Hue app sends short ones; above 0x100 (25.6 s) transitions get unreliable.
+MAX_TRANSITION = 25.6
+# Slow drift: one step every 5 minutes (0%) to every 12 seconds (100%).
+ROTATE_SLOWEST = 300
+ROTATE_FASTEST = 12
 DEFAULT_COLOURS: list[list[float]] = [[0, 100], [40, 100], [120, 100], [220, 100], [280, 100]]
 
 FLAG_ON, FLAG_BRI, FLAG_XY, FLAG_FADE = 1, 2, 8, 16
@@ -101,13 +110,29 @@ def gradient_frame(
     return bytes(_u16(flags) + body)
 
 
+def speed_byte(speed_pct: float) -> int:
+    """0-100% to the lamp's speed byte, within the safe range."""
+    pct = min(max(float(speed_pct), 0), 100)
+    return int(round(SPEED_MIN_BYTE + pct / 100 * (SPEED_MAX_BYTE - SPEED_MIN_BYTE)))
+
+
 def effect_frame(
     effect: str,
     speed_pct: float = 50,
     colour: Sequence[float] | None = None,
     brightness_pct: float = 0,
 ) -> bytes:
-    """A built-in lamp effect, optionally in one colour of your own."""
+    """A built-in lamp effect at a speed of 0-100%, optionally in one colour of your own."""
+    return effect_frame_raw(effect, speed_byte(speed_pct), colour, brightness_pct)
+
+
+def effect_frame_raw(
+    effect: str,
+    speed: int = 128,
+    colour: Sequence[float] | None = None,
+    brightness_pct: float = 0,
+) -> bytes:
+    """A built-in lamp effect with the raw speed byte (0-255)."""
     code = EFFECT_CODES[effect]
     flags = FLAG_ON | FLAG_EFFECT | FLAG_SPEED
     body = [1]
@@ -120,8 +145,7 @@ def effect_frame(
         yw = min(int(round(y * 65535)), 65535)
         flags |= FLAG_XY
         body += _u16(xw) + _u16(yw)
-    speed = _clamp(int(round(speed_pct * 2.55)), 0, 255)
-    body += [code, speed]
+    body += [code, _clamp(int(speed), 0, 255)]
     return bytes(_u16(flags) + body)
 
 
@@ -136,10 +160,11 @@ def build_frames(
     offset: int = 0,
     stop_effect: bool = False,
 ) -> list[bytes]:
-    """Everything to send for one change, in order."""
+    """Everything to send for one change, in order. Fades are capped at MAX_TRANSITION."""
     if effect in EFFECT_CODES:
         return [effect_frame(effect, speed_pct, effect_colour, brightness_pct)]
     frames = [STOP_FRAME] if stop_effect else []
+    transition = min(max(transition, 0), MAX_TRANSITION)
     frames.append(gradient_frame(colours, style, transition, brightness_pct, offset))
     return frames
 
@@ -150,5 +175,9 @@ def to_hex(frame: bytes) -> str:
 
 
 def slow_rotate_step(speed_pct: float) -> int:
-    """Seconds per step of slow rotate: 0% = 30 minutes, 100% = 12 seconds, never under 5."""
-    return max(int(round(1800 * (12 / 1800) ** (speed_pct / 100))), 5)
+    """Seconds per step of slow drift: 0% = 5 minutes, 100% = 12 seconds.
+
+    Each step fades over min(step, MAX_TRANSITION) seconds, then holds until the next step.
+    """
+    pct = min(max(float(speed_pct), 0), 100)
+    return int(round(ROTATE_SLOWEST * (ROTATE_FASTEST / ROTATE_SLOWEST) ** (pct / 100)))

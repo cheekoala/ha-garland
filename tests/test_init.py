@@ -144,6 +144,12 @@ async def test_slow_rotate_first_step(hass: HomeAssistant, light, zha_calls) -> 
     decoded = bytes.fromhex(frames[1].replace(" ", ""))
     assert decoded[3] | decoded[4] << 8 == 120  # fade = 12 s step, in 100 ms units
     assert entry.runtime_data._rotate_task is not None
+    # slowest drift: a step every 5 minutes, but the fade itself stays within 25.6 s
+    zha_calls.clear()
+    await hass.services.async_call(DOMAIN, "set_effect", {"entity_id": LIGHT, "effect": "slow_rotate", "speed": 0}, blocking=True)
+    await settle(hass)
+    decoded = bytes.fromhex(sent(zha_calls)[1].replace(" ", ""))
+    assert decoded[3] | decoded[4] << 8 == 256
     hass.states.async_set(LIGHT, "off")
     await settle(hass)
     assert entry.runtime_data._rotate_task is None
@@ -174,7 +180,7 @@ async def test_surprise(hass: HomeAssistant, light, zha_calls) -> None:
     resp = await hass.services.async_call(DOMAIN, "surprise", {"entity_id": LIGHT}, blocking=True, return_response=True)
     show = resp[LIGHT]
     assert show["effect"] in ["candle", "opal", "glisten", "underwater", "cosmos", "sparkle"]
-    assert 6 <= show["speed"] <= 20 and show["palette"] != "Rainbow"
+    assert 0 <= show["speed"] <= 15 and show["palette"] != "Rainbow"
     await settle(hass)
     assert hass.states.get(f"select.{PREFIX}_effect").state == show["effect"]
 

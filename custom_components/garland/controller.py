@@ -227,13 +227,13 @@ class GarlandController:
         self._changed("settings")
 
     async def async_surprise(self, brightness: float | None = None) -> dict[str, Any]:
-        """A calm random show: another saved palette, a quiet effect at a low speed."""
+        """A calm random show: another saved palette, a quiet effect at the slow end of its range."""
         current = [list(map(float, c)) for c in self.colors]
         candidates = [p for p in self.palettes.palettes
                       if [list(map(float, c)) for c in p["colors"]] != current] or self.palettes.palettes
         palette = random.choice(candidates) if candidates else None
         effect = random.choice([e for e in CALM_EFFECTS if e != self.effect])
-        speed = random.randint(6, 20)
+        speed = random.randint(0, 15)  # the calm end of the safe speed range
         tinted = effect not in EFFECTS_WITHOUT_COLOUR and random.random() < 0.5 and palette
         color = list(random.choice(palette["colors"])) if tinted else None
         if palette:
@@ -300,7 +300,7 @@ class GarlandController:
             task.cancel()
 
     async def _rotate(self) -> None:
-        """Slide the colours one place along the string, each step fading as long as it lasts."""
+        """Slide the colours one place along the string; each step fades (up to 25.6 s), then holds."""
         start = int(time.time() / 60)
         step_no = 0
         while self.light_is_on and self.effect == EFFECT_SLOW_ROTATE:

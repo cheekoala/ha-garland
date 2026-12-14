@@ -19,7 +19,7 @@ set_colors:
       selector:
         number:
           min: 0
-          max: 6553
+          max: 25.6
           step: 0.1
           unit_of_measurement: s
           mode: box

@@ -34,7 +34,7 @@ SCHEMAS = {
         vol.Required(ATTR_ENTITY_ID): ENTITIES,
         vol.Required("colors"): colour_list,
         vol.Optional("style"): vol.In(STYLES),
-        vol.Optional("transition"): vol.All(vol.Coerce(float), vol.Range(min=0, max=6553)),
+        vol.Optional("transition"): vol.All(vol.Coerce(float), vol.Range(min=0, max=25.6)),
         vol.Optional("brightness"): BRIGHTNESS,
         vol.Optional("keep_effect", default=False): cv.boolean,
     }),

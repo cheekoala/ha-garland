@@ -21,7 +21,7 @@ const TEXT = {
     save: "Save", cancel: "Cancel", saveName: "Save name", putColours: "Put current colours in", del: "Delete",
     sure: "Sure? Tap again", close: "Close", saved: (n) => `‘${n}’ saved`, renamed: "Name changed",
     deleted: (n) => `‘${n}’ deleted`, updated: (n) => `‘${n}’ updated`, failed: (m) => `Failed: ${m}`,
-    slowest: "as slow as the lamp can go", step: (s, r) => `a step every ${s} · full round ${r}`,
+    step: (s, r) => `a step every ${s} · full round ${r}`,
     sec: "sec", min: "min", hours: "hours", startFx: (n) => `Start ${n}`, stopFx: (n) => `Stop ${n}`,
     notFound: (e) => `No Garland found for ${e}. Add the Garland integration for this light first.`,
     saveCurrent: "Save current colours as a palette",
@@ -35,7 +35,7 @@ const TEXT = {
     save: "Opslaan", cancel: "Annuleren", saveName: "Naam opslaan", putColours: "Huidige kleuren erin", del: "Verwijderen",
     sure: "Zeker? Tik nog eens", close: "Sluiten", saved: (n) => `‘${n}’ opgeslagen`, renamed: "Naam aangepast",
     deleted: (n) => `‘${n}’ verwijderd`, updated: (n) => `‘${n}’ bijgewerkt`, failed: (m) => `Mislukt: ${m}`,
-    slowest: "zo langzaam als de lamp kan", step: (s, r) => `elke ${s} een stap · rondje ${r}`,
+    step: (s, r) => `elke ${s} een stap · rondje ${r}`,
     sec: "sec", min: "min", hours: "uur", startFx: (n) => `${n} starten`, stopFx: (n) => `${n} stoppen`,
     notFound: (e) => `Geen Garland gevonden voor ${e}. Voeg eerst de Garland-integratie toe voor deze lamp.`,
     saveCurrent: "Huidige kleuren opslaan als palet",
@@ -72,7 +72,8 @@ const css = (c, a = 1) => { const [r, g, b] = hsvRgb(c[0], c[1]); return a === 1
 const isLight = (c) => { const [r, g, b] = hsvRgb(c[0], c[1]); return 0.299 * r + 0.587 * g + 0.114 * b > 150; };
 const serialize = (cols) => cols.map(([h, s]) => `${Math.round(h) % 360},${Math.round(s)}`).join(";");
 const fit = (cols) => { const c = (cols || []).length ? cols.slice(0, COUNT).map((x) => [Number(x[0]), Number(x[1])]) : DEFAULT_COLOURS.slice(); while (c.length < COUNT) c.push(c[c.length - 1]); return c; };
-const stepSeconds = (p) => Math.max(5, Math.round(1800 * Math.pow(12 / 1800, p / 100)));
+// slow drift: a step every 5 minutes (0%) to every 12 seconds (100%), same as the integration
+const stepSeconds = (p) => Math.round(300 * Math.pow(12 / 300, Math.min(Math.max(p, 0), 100) / 100));
 const swatch = (cols) => `conic-gradient(from 200deg, ${cols.map((c) => css(c)).join(", ")}, ${css(cols[0])})`;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const icon = (name, cls) => { const i = el("ha-icon", cls); i.setAttribute("icon", name); return i; };
@@ -700,7 +701,7 @@ class GarlandCard extends HTMLElement {
       const s = stepSeconds(p);
       this._val.textContent = this._t.step(this._duration(s), this._duration(s * COUNT));
     } else {
-      this._val.textContent = p <= 0 ? this._t.slowest : `${Math.round(p)}%`;
+      this._val.textContent = `${Math.round(p)}%`;
     }
   }
 

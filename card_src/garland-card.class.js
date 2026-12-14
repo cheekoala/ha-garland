@@ -477,7 +477,7 @@ class GarlandCard extends HTMLElement {
       const s = stepSeconds(p);
       this._val.textContent = this._t.step(this._duration(s), this._duration(s * COUNT));
     } else {
-      this._val.textContent = p <= 0 ? this._t.slowest : `${Math.round(p)}%`;
+      this._val.textContent = `${Math.round(p)}%`;
     }
   }
 
