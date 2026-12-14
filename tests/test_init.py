@@ -63,7 +63,7 @@ async def test_entities_on_the_lamps_device(hass: HomeAssistant, light, zha_call
     await setup_garland(hass, light)
     ents = er.async_get(hass)
     ids = {e.entity_id for e in ents.entities.values() if e.platform == DOMAIN}
-    assert ids == {f"select.{PREFIX}_effect", f"select.{PREFIX}_gradient_style", f"select.{PREFIX}_palette",
+    assert ids == {f"light.{PREFIX}_garland", f"select.{PREFIX}_effect", f"select.{PREFIX}_gradient_style", f"select.{PREFIX}_palette",
                    f"number.{PREFIX}_effect_speed", f"sensor.{PREFIX}_colours"}
     for eid in ids:
         assert ents.async_get(eid).device_id == light.device_id
@@ -268,3 +268,72 @@ async def test_new_presets_join_old_stores_once(hass: HomeAssistant, hass_storag
     await hass.config_entries.async_reload(entry.entry_id)
     await settle(hass)
     assert "Ocean" not in hass.states.get(f"select.{PREFIX}_palette").attributes["options"]
+
+
+GLIGHT = f"light.{PREFIX}_garland"
+
+
+async def test_garland_light_is_the_whole_look(hass: HomeAssistant, light, zha_calls) -> None:
+    """One light: on/off and brightness of the string, the look as its effect (all a scene needs)."""
+    from unittest.mock import patch
+    await setup_garland(hass, light)
+    hass.states.async_set(LIGHT, "on", {"brightness": 128})
+    await settle(hass)
+    st = hass.states.get(GLIGHT)
+    assert st.state == "on" and st.attributes["brightness"] == 128 and st.attributes["effect"] == "Rainbow"
+    looks = st.attributes["effect_list"]
+    assert looks[:4] == ["own", "own_drift", "Rainbow", "Rainbow · drift"] and looks[-1] == "enchant" and "candle" in looks
+
+    lamp = []
+
+    async def fake_lamp(self, service, **data):
+        lamp.append((service, data))
+    with patch("custom_components.garland.controller.GarlandController.async_lamp", fake_lamp), \
+         patch("custom_components.garland.light.REASSERT_AFTER", 0):
+        # a palette, drifting
+        await hass.services.async_call("light", "turn_on", {"entity_id": GLIGHT, "effect": "Christmas · drift"}, blocking=True)
+        await settle(hass)
+        st = hass.states.get(GLIGHT)
+        assert st.attributes["effect"] == "Christmas · drift"
+        assert hass.states.get(f"select.{PREFIX}_effect").state == "slow_rotate"
+        assert hass.states.get(f"select.{PREFIX}_palette").state == "Christmas"
+        assert lamp == [("turn_on", {})]
+        # a lamp effect with a brightness: the brightness goes in the frame and is set again afterwards
+        lamp.clear(); zha_calls.clear()
+        await hass.services.async_call("light", "turn_on", {"entity_id": GLIGHT, "effect": "candle", "brightness": 102}, blocking=True)
+        await settle(hass)
+        assert hass.states.get(GLIGHT).attributes["effect"] == "candle"
+        assert sent(zha_calls)[-1] == P.to_hex(P.effect_frame("candle", 50, None, 40))
+        assert lamp == [("turn_on", {"brightness": 102}), ("turn_on", {"brightness": 102})]
+        # own colours, still: the effect stops, the colours stay
+        await hass.services.async_call("light", "turn_on", {"entity_id": GLIGHT, "effect": "own"}, blocking=True)
+        await settle(hass)
+        assert hass.states.get(f"select.{PREFIX}_effect").state == "none"
+        assert hass.states.get(GLIGHT).attributes["effect"] == "Christmas"   # still the Christmas colours
+        # off goes to the string light
+        lamp.clear()
+        await hass.services.async_call("light", "turn_off", {"entity_id": GLIGHT, "transition": 2}, blocking=True)
+        assert lamp == [("turn_off", {"transition": 2})]
+        with pytest.raises(ServiceValidationError):
+            await hass.services.async_call("light", "turn_on", {"entity_id": GLIGHT, "effect": "Nope"}, blocking=True)
+    hass.states.async_set(LIGHT, "unavailable")
+    await settle(hass)
+    assert hass.states.get(GLIGHT).state == "unavailable"
+
+
+async def test_palettes_remember_their_style(hass: HomeAssistant, light, zha_calls) -> None:
+    await setup_garland(hass, light)
+    await hass.services.async_call("select", "select_option", {"entity_id": f"select.{PREFIX}_gradient_style", "option": "mirrored"}, blocking=True)
+    await hass.services.async_call(DOMAIN, "save_palette", {"entity_id": LIGHT, "name": "Spiegel"}, blocking=True)
+    await hass.services.async_call("select", "select_option", {"entity_id": f"select.{PREFIX}_gradient_style", "option": "linear"}, blocking=True)
+    await hass.services.async_call(DOMAIN, "apply_palette", {"entity_id": LIGHT, "palette": "Spiegel"}, blocking=True)
+    await settle(hass)
+    assert hass.states.get(f"select.{PREFIX}_gradient_style").state == "mirrored"
+    # presets have no style of their own: they keep the one you have
+    await hass.services.async_call(DOMAIN, "apply_palette", {"entity_id": LIGHT, "palette": "Warm"}, blocking=True)
+    await settle(hass)
+    assert hass.states.get(f"select.{PREFIX}_gradient_style").state == "mirrored"
+    # and the Garland light accepts the actions too
+    await hass.services.async_call(DOMAIN, "apply_palette", {"entity_id": GLIGHT, "palette": "Ice"}, blocking=True)
+    await settle(hass)
+    assert hass.states.get(GLIGHT).attributes["effect"] == "Ice"

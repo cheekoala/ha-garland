@@ -24,7 +24,7 @@ from .controller import GarlandController
 from .palettes import PaletteStore
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.NUMBER, Platform.SELECT, Platform.SENSOR]
+PLATFORMS = [Platform.LIGHT, Platform.NUMBER, Platform.SELECT, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 type GarlandConfigEntry = ConfigEntry[GarlandController]
@@ -58,6 +58,7 @@ SCHEMAS = {
         vol.Required("name"): cv.string,
         vol.Optional("colors"): colour_list,
         vol.Optional("icon"): cv.icon,
+        vol.Optional("style"): vol.In(STYLES),
     }),
     "rename_palette": vol.Schema({vol.Required("palette"): cv.string, vol.Required("new_name"): cv.string}),
     "delete_palette": vol.Schema({vol.Required("palette"): cv.string}),
@@ -198,13 +199,13 @@ def _register_services(hass: HomeAssistant, palettes: PaletteStore) -> None:
             await c.async_apply_palette(call.data["palette"], keep_effect=call.data["keep_effect"])
 
     async def save_palette(call: ServiceCall) -> None:
-        colors = call.data.get("colors")
+        colors, style = call.data.get("colors"), call.data.get("style")
         if colors is None:
             if ATTR_ENTITY_ID not in call.data:
                 raise ServiceValidationError(translation_domain=DOMAIN, translation_key="colors_or_entity")
             controller = _controllers(hass, call.data[ATTR_ENTITY_ID])[0]
-            colors = controller.colors
-        await palettes.async_save(call.data["name"], colors, call.data.get("icon"))
+            colors, style = controller.colors, style or controller.style
+        await palettes.async_save(call.data["name"], colors, call.data.get("icon"), style)
         if ATTR_ENTITY_ID in call.data and "colors" not in call.data:
             controller.set_palette_label(" ".join(call.data["name"].split()))
 

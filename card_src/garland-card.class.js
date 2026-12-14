@@ -3,7 +3,8 @@ class GarlandCard extends HTMLElement {
   static getConfigElement() { return document.createElement("garland-card-editor"); }
 
   static getStubConfig(hass) {
-    const e = Object.values((hass && hass.entities) || {}).find((x) => x.platform === "garland" && x.translation_key === "colors");
+    const ents = Object.values((hass && hass.entities) || {}).filter((x) => x.platform === "garland");
+    const e = ents.find((x) => x.entity_id.startsWith("light.")) || ents.find((x) => x.translation_key === "colors");
     return { entity: e ? e.entity_id : "" };
   }
 
@@ -725,7 +726,7 @@ class GarlandCardEditor extends HTMLElement {
     }
     this._form.hass = this._hass;
     this._form.schema = [
-      { name: "entity", required: true, selector: { entity: { filter: [{ integration: "garland", domain: "sensor" }, { integration: "zha", domain: "light" }] } } },
+      { name: "entity", required: true, selector: { entity: { filter: [{ integration: "garland", domain: "light" }, { integration: "zha", domain: "light" }] } } },
       { name: "name", selector: { text: {} } },
       { name: "mode", selector: { select: { mode: "dropdown", options: ["all", "colors", "effects"].map((m) => ({ value: m, label: ed[m] })) } } },
       { name: "header", selector: { boolean: {} } },

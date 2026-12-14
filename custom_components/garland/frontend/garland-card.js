@@ -2,7 +2,7 @@
  * garland-card — a Hue-style editor for string lights driven by the Garland integration.
  *
  *   type: custom:garland-card
- *   entity: light.my_string_light      # the light, or any Garland entity of it
+ *   entity: light.tree_garland          # Garland's light (or the string light, or any Garland entity)
  *   mode: all | colors | effects        # optional, default all
  *   images: { candle: /local/candle.jpg } # optional, your own effect pictures
  *   name: Christmas tree                # optional, default the light's name; false hides it
@@ -11,7 +11,7 @@
  * Reads the Garland entities on the light's device and calls the garland.* actions.
  * No build step, no dependencies.
  */
-const GARLAND_CARD_VERSION = "0.1.2";
+const GARLAND_CARD_VERSION = "0.2.0";
 
 const TEXT = {
   en: {
@@ -319,7 +319,8 @@ class GarlandCard extends HTMLElement {
   static getConfigElement() { return document.createElement("garland-card-editor"); }
 
   static getStubConfig(hass) {
-    const e = Object.values((hass && hass.entities) || {}).find((x) => x.platform === "garland" && x.translation_key === "colors");
+    const ents = Object.values((hass && hass.entities) || {}).filter((x) => x.platform === "garland");
+    const e = ents.find((x) => x.entity_id.startsWith("light.")) || ents.find((x) => x.translation_key === "colors");
     return { entity: e ? e.entity_id : "" };
   }
 
@@ -1041,7 +1042,7 @@ class GarlandCardEditor extends HTMLElement {
     }
     this._form.hass = this._hass;
     this._form.schema = [
-      { name: "entity", required: true, selector: { entity: { filter: [{ integration: "garland", domain: "sensor" }, { integration: "zha", domain: "light" }] } } },
+      { name: "entity", required: true, selector: { entity: { filter: [{ integration: "garland", domain: "light" }, { integration: "zha", domain: "light" }] } } },
       { name: "name", selector: { text: {} } },
       { name: "mode", selector: { select: { mode: "dropdown", options: ["all", "colors", "effects"].map((m) => ({ value: m, label: ed[m] })) } } },
       { name: "header", selector: { boolean: {} } },

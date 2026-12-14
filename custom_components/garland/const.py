@@ -26,6 +26,11 @@ EFFECTS_WITHOUT_COLOUR = {"candle", "fireplace", "prism", EFFECT_SLOW_ROTATE}
 CALM_EFFECTS = ["candle", "opal", "glisten", "underwater", "cosmos", "sparkle"]
 
 STYLES = ["linear", "scattered", "mirrored"]
+
+# looks: what the tree shows, as the effect of Garland's light (one entity in a scene brings all of it back)
+LOOK_OWN = "own"              # the colours as they are, standing still
+LOOK_OWN_DRIFT = "own_drift"  # the colours as they are, slowly drifting
+DRIFT_SUFFIX = " · drift"     # "Christmas · drift" = that palette, slowly drifting
 DEFAULT_SPEED = 50
 DEFAULT_ROTATE_SPEED = 30
 COLOUR_COUNT = 5

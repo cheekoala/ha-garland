@@ -27,12 +27,15 @@ from .const import (
     DEFAULT_ROTATE_SPEED,
     DEFAULT_SPEED,
     DOMAIN,
+    DRIFT_SUFFIX,
     EFFECT_NONE,
     EFFECT_SLOW_ROTATE,
     EFFECTS,
     EFFECTS_WITHOUT_COLOUR,
     FRAME_GAP,
     LAMP_EFFECTS,
+    LOOK_OWN,
+    LOOK_OWN_DRIFT,
     STYLES,
     ZHA_CLUSTER,
     ZHA_ENDPOINT,
@@ -186,7 +189,44 @@ class GarlandController:
 
     async def async_apply_palette(self, name: str, *, keep_effect: bool = False) -> None:
         palette = self.palettes.require(name)
-        await self.async_set_colors(palette["colors"], palette=name, stop_lamp_effect=not keep_effect)
+        await self.async_set_colors(palette["colors"], palette=name, style=palette.get("style"),
+                                    stop_lamp_effect=not keep_effect)
+
+    # ------------------------------------------------------------ looks (the effect list of Garland's light)
+    def looks(self) -> list[str]:
+        out = [LOOK_OWN, LOOK_OWN_DRIFT]
+        for name in self.palettes.names:
+            out += [name, name + DRIFT_SUFFIX]
+        return out + LAMP_EFFECTS
+
+    @property
+    def look(self) -> str:
+        if self.lamp_effect_active:
+            return self.effect
+        drift = self.effect == EFFECT_SLOW_ROTATE
+        if self.palette in self.palettes.names:
+            return self.palette + (DRIFT_SUFFIX if drift else "")
+        return LOOK_OWN_DRIFT if drift else LOOK_OWN
+
+    async def async_apply_look(self, look: str, *, brightness: float | None = None) -> None:
+        """A palette (standing still or drifting), your own colours, or a lamp effect: all in one go."""
+        if look in LAMP_EFFECTS:
+            await self.async_set_effect(look, brightness=brightness)
+            return
+        drift = look == LOOK_OWN_DRIFT or look.endswith(DRIFT_SUFFIX)
+        base = look[: -len(DRIFT_SUFFIX)] if look.endswith(DRIFT_SUFFIX) else look
+        if base not in (LOOK_OWN, LOOK_OWN_DRIFT):
+            palette = self.palettes.require(base)
+            self.colors = [list(c) for c in palette["colors"]][:9]
+            self.palette = palette["name"]
+            if palette.get("style") in STYLES:
+                self.style = palette["style"]
+        self.effect = EFFECT_SLOW_ROTATE if drift else EFFECT_NONE
+        self._changed("effect", brightness=brightness)
+
+    async def async_lamp(self, service: str, **data: Any) -> None:
+        """Switch or dim the string light itself."""
+        await self.hass.services.async_call("light", service, {"entity_id": self.light_id, **data}, blocking=True)
 
     async def async_set_style(self, style: str) -> None:
         if style not in STYLES:
@@ -244,9 +284,7 @@ class GarlandController:
         if brightness and self.light_is_on:
             # effects reset the brightness when they start, so set it afterwards
             await asyncio.sleep(3)
-            await self.hass.services.async_call(
-                "light", "turn_on", {"entity_id": self.light_id, "brightness_pct": brightness}, blocking=True
-            )
+            await self.async_lamp("turn_on", brightness_pct=brightness)
         return {"palette": palette["name"] if palette else None, "effect": effect, "speed": speed, "color": color}
 
     # ------------------------------------------------------------ sending

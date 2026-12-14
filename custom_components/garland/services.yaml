@@ -96,6 +96,13 @@ save_palette:
     icon:
       selector:
         icon:
+    style:
+      selector:
+        select:
+          options:
+            - linear
+            - scattered
+            - mirrored
 rename_palette:
   fields:
     palette:

@@ -17,6 +17,29 @@
     }
   },
   "entity": {
+    "light": {
+      "garland": {
+        "name": "Garland",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "own": "Eigen kleuren",
+              "own_drift": "Eigen kleuren · draaiend",
+              "candle": "Kaars",
+              "fireplace": "Haardvuur",
+              "sparkle": "Sprankel",
+              "glisten": "Glinster",
+              "opal": "Opaal",
+              "prism": "Prisma",
+              "underwater": "Onderwater",
+              "cosmos": "Kosmos",
+              "sunbeam": "Zonnestraal",
+              "enchant": "Betoverend"
+            }
+          }
+        }
+      }
+    },
     "select": {
       "effect": {
         "name": "Effect",
@@ -197,6 +220,10 @@
         "icon": {
           "name": "Icoon",
           "description": "Icoon op het palet."
+        },
+        "style": {
+          "name": "Verloopstijl",
+          "description": "Hoe de kleuren over de slinger verdeeld zijn. Laat leeg om de huidige stijl van de lamp te nemen."
         }
       }
     },

@@ -74,16 +74,19 @@ class PaletteStore:
         for listener in list(self._listeners):
             listener()
 
-    async def async_save(self, name: str, colors: list[list[float]], icon: str | None = None) -> None:
-        """Save a palette; an existing one with that name is overwritten (its icon kept)."""
+    async def async_save(self, name: str, colors: list[list[float]], icon: str | None = None,
+                         style: str | None = None) -> None:
+        """Save a palette, with the gradient style it was made with; an existing one is overwritten (its icon kept)."""
         name = _clean_name(name)
         existing = next((p for p in self._palettes if p["name"] == name), None)
         if existing:
             existing["colors"] = colors
             if icon:
                 existing["icon"] = icon
+            if style:
+                existing["style"] = style
         else:
-            self._palettes.append({"name": name, "icon": icon or "", "colors": colors})
+            self._palettes.append({"name": name, "icon": icon or "", "colors": colors, **({"style": style} if style else {})})
         await self._async_changed()
 
     async def async_rename(self, name: str, new_name: str) -> None:

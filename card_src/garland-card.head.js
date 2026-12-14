@@ -2,7 +2,7 @@
  * garland-card — a Hue-style editor for string lights driven by the Garland integration.
  *
  *   type: custom:garland-card
- *   entity: light.my_string_light      # the light, or any Garland entity of it
+ *   entity: light.tree_garland          # Garland's light (or the string light, or any Garland entity)
  *   mode: all | colors | effects        # optional, default all
  *   images: { candle: /local/candle.jpg } # optional, your own effect pictures
  *   name: Christmas tree                # optional, default the light's name; false hides it
@@ -11,7 +11,7 @@
  * Reads the Garland entities on the light's device and calls the garland.* actions.
  * No build step, no dependencies.
  */
-const GARLAND_CARD_VERSION = "0.1.2";
+const GARLAND_CARD_VERSION = "0.2.0";
 
 const TEXT = {
   en: {

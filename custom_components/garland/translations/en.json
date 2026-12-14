@@ -17,6 +17,29 @@
     }
   },
   "entity": {
+    "light": {
+      "garland": {
+        "name": "Garland",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "own": "Own colours",
+              "own_drift": "Own colours · drift",
+              "candle": "Candle",
+              "fireplace": "Fireplace",
+              "sparkle": "Sparkle",
+              "glisten": "Glisten",
+              "opal": "Opal",
+              "prism": "Prism",
+              "underwater": "Underwater",
+              "cosmos": "Cosmos",
+              "sunbeam": "Sunbeam",
+              "enchant": "Enchant"
+            }
+          }
+        }
+      }
+    },
     "select": {
       "effect": {
         "name": "Effect",
@@ -197,6 +220,10 @@
         "icon": {
           "name": "Icon",
           "description": "Icon shown on the palette."
+        },
+        "style": {
+          "name": "Gradient style",
+          "description": "How the colours spread along the string. Leave it out to keep the style the light has now."
         }
       }
     },

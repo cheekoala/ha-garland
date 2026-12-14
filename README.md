@@ -12,6 +12,7 @@ ordinary light, with one colour at a time. Garland adds what the Hue app has:
   each with its own speed and, where the effect supports it, your own colour;
 - **slow drift**: your colours slide along the string, from a step every 12 seconds to one every 5 minutes;
 - **palettes**: 16 to start with, plus your own, which you can name, edit and delete;
+- **one light for scenes**: Garland's own light holds on/off, brightness and the whole look, so a scene needs only that;
 - **a card** with on/off, brightness, a colour wheel, gradient style, palettes and effect tiles, in English and Dutch.
 
 Garland talks to the lamp directly over Zigbee, through ZHA. There's no bridge and no cloud.
@@ -51,14 +52,17 @@ These entities are added to the string light's own device page:
 
 | Entity | What it does |
 |---|---|
+| **Garland** (light) | The string light with its whole look: on/off, brightness, and the look as its effect. Use this one in scenes, dashboards and voice |
 | **Effect** (select) | None, Slow drift, or one of the lamp's effects |
 | **Palette** (select) | Your saved palettes |
 | **Gradient style** (select) | Linear, scattered or mirrored |
 | **Effect speed** (number) | Speed of the effect that is running |
 | **Colours** (sensor) | The colours as hex codes; the attributes hold everything else (palettes, per-effect settings) |
 
-Brightness and on/off stay on the light itself. Garland remembers what the string showed: after a restart, and
-whenever the light is switched on, it sends it again.
+Garland remembers what the string showed: after a restart, and whenever the light is switched on, it sends it again.
+
+Tip: hide the original string light and give the Garland light the name you use for the tree (and an entity ID like
+`light.christmas_tree`). Then that one light is the tree everywhere: dashboards, scenes, automations and voice.
 
 ## The card
 
@@ -67,7 +71,7 @@ dashboards are in YAML mode, it loads the card another way. Add it to a dashboar
 
 ```yaml
 type: custom:garland-card
-entity: light.festavia        # your string light, or any Garland entity of it
+entity: light.tree_garland    # Garland's light (or the string light, or any Garland entity of it)
 ```
 
 Options:
@@ -99,9 +103,34 @@ them. The card follows your Home Assistant language: Dutch for Dutch, English fo
 
 ## Scenes
 
-A scene can hold the **Effect**, **Palette** and **Gradient style** entities, together with the light itself. Choosing a
-palette through the select entity keeps a running effect, so a scene that sets both a palette and an effect works in
-any order.
+Add just the **Garland light** to a scene. It stores on or off, the brightness and the look, and brings all three back.
+
+The look is the light's effect. Its list has:
+
+| Look | Shows |
+|---|---|
+| a palette, e.g. `Christmas` | that palette, standing still, in the style it was saved with |
+| `Christmas · drift` | that palette, slowly drifting along the string |
+| `own` / `own_drift` (shown as "Own colours") | the colours as they are now, standing still or drifting |
+| a lamp effect, e.g. `candle` | that effect, at the speed and colour you last gave it |
+
+Saved palettes remember their gradient style (linear, scattered or mirrored), so a look brings that back too. The 16
+palettes Garland starts with have no style of their own and keep the one you use. Colours that aren't saved as a
+palette can't go in a scene: save them as a palette first.
+
+You can also use looks in automations:
+
+```yaml
+action: light.turn_on
+target:
+  entity_id: light.tree_garland
+data:
+  effect: "Christmas · drift"
+  brightness_pct: 60
+```
+
+The **Effect**, **Palette** and **Gradient style** selects still work in scenes too, if you'd rather set them
+separately.
 
 ## Actions
 
@@ -112,7 +141,7 @@ All actions take `entity_id`: the string light, or any of its Garland entities.
 | `garland.set_colors` | Show 1 to 9 colours. Stops a running lamp effect, unless `keep_effect: true`. Optional: `style`, `transition` (up to 25.6 s), `brightness` |
 | `garland.set_effect` | Start an effect, or `none`. Optional: `speed` (0 to 100), `color` (or `default`), `brightness` |
 | `garland.apply_palette` | Show a saved palette. Optional: `keep_effect` |
-| `garland.save_palette` | Save colours under a name. Give `colors`, or an `entity_id` to take what that string shows now. Optional: `icon` |
+| `garland.save_palette` | Save colours under a name. Give `colors`, or an `entity_id` to take what that string shows now (with its gradient style). Optional: `icon`, `style` |
 | `garland.rename_palette` / `garland.delete_palette` | Manage saved palettes |
 | `garland.surprise` | A calm random show: another palette with a quiet effect at a low speed. Optional: `brightness`. Returns what it picked |
 
